@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.26.12'
+          cache-dependency-path: go.sum
+      - name: Fetch dependencies
+        run: go mod download
+      - name: Check source, tests and examples
+        run: ./scripts/verify.sh
+      - name: Build and test the release without network access
+        env:
+          GOPROXY: 'off'
+        run: |
+          ./scripts/build-release.sh 0.0.0 github:example/dk dist
+          ./scripts/test-install.sh dist 0.0.0 example/dk
+          python3 -I scripts/test-publish.py

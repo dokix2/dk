@@ -1,0 +1,22 @@
+# Local builds and coverage
+/dk
+/bin/
+/dist/
+/coverage.out
+*.test
+/go.work
+/go.work.sum
+
+# Local environments, keys and working files
+/.config/
+/.local/
+/dk.toml
+/mise.toml
+/mise.lock
+/.env
+.env.*
+*.pem
+*.key
+*.p12
+secrets.*
+.DS_Store

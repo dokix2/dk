@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "greet",
+  "version": "1.0.0",
+  "protocol": 1,
+  "platforms": {
+    "darwin-amd64": {
+      "source": "greet/dk-greet",
+      "sha256": "b726564791955062401566eb6bf9a0d16e3abf925d7f43b7a25565d17c446ae6"
+    },
+    "darwin-arm64": {
+      "source": "greet/dk-greet",
+      "sha256": "b726564791955062401566eb6bf9a0d16e3abf925d7f43b7a25565d17c446ae6"
+    },
+    "linux-amd64": {
+      "source": "greet/dk-greet",
+      "sha256": "b726564791955062401566eb6bf9a0d16e3abf925d7f43b7a25565d17c446ae6"
+    },
+    "linux-arm64": {
+      "source": "greet/dk-greet",
+      "sha256": "b726564791955062401566eb6bf9a0d16e3abf925d7f43b7a25565d17c446ae6"
+    }
+  },
+  "description": "Print a greeting for the supplied name."
+}

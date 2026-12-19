@@ -1,0 +1,8 @@
+# Keep this section in optional.toml or dk.toml, never both.
+[optional]
+# Example shape for a separate CLI cask. Substitute actual cask and bundle names.
+# suite = { package = "brew-cask:desk", app = "Desk.app", bundle_id = "org.example.desk", cli_packages = { deskctl = "brew-cask:desk-cli" } }
+browser = { package = "brew-cask:firefox", app = "Firefox.app", bundle_id = "org.mozilla.firefox" }
+editor = { package = "brew-cask:zed", app = "Zed.app", bundle_id = "dev.zed.Zed" }
+jq = { package = "brew:jq" }
+vpn = { package = "brew-cask:tailscale-app", app = "Tailscale.app", bundle_id = "io.tailscale.ipn.macsys", installer = "pkg" }

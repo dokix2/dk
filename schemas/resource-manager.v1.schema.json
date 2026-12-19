@@ -1,0 +1,537 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "dk resource manager v1 messages",
+  "description": "One request and one result on a private stream. The host checks request identity, size, selection, dependencies and receipt semantics separately.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/request"
+    },
+    {
+      "$ref": "#/$defs/result"
+    }
+  ],
+  "$defs": {
+    "item": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,62}/[a-z][a-z0-9-]{0,62}$"
+    },
+    "target": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,62}$"
+    },
+    "code": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{0,62}$"
+    },
+    "digest": {
+      "$ref": "resource.v1.schema.json#/properties/content_sha256"
+    },
+    "path": {
+      "type": "string",
+      "pattern": "^/[^\\u0000\\r\\n]+$"
+    },
+    "choice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "item",
+        "target",
+        "enabled_optional"
+      ],
+      "properties": {
+        "item": {
+          "$ref": "#/$defs/item"
+        },
+        "target": {
+          "$ref": "#/$defs/target"
+        },
+        "enabled_optional": {
+          "$ref": "resource.v1.schema.json#/properties/enabled_optional"
+        }
+      }
+    },
+    "offer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "item",
+        "targets",
+        "version",
+        "content_sha256"
+      ],
+      "properties": {
+        "item": {
+          "$ref": "#/$defs/item"
+        },
+        "targets": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/target"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "version": {
+          "$ref": "resource.v1.schema.json#/properties/version"
+        },
+        "content_sha256": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "description": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "item",
+        "target",
+        "definition"
+      ],
+      "properties": {
+        "item": {
+          "$ref": "#/$defs/item"
+        },
+        "target": {
+          "$ref": "#/$defs/target"
+        },
+        "definition": {
+          "$ref": "resource.v1.schema.json"
+        },
+        "detail": {
+          "type": "string",
+          "maxLength": 300,
+          "not": {
+            "pattern": "[\\x00-\\x1f\\x7f-\\x9f]"
+          }
+        }
+      }
+    },
+    "link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "item",
+        "target",
+        "definition"
+      ],
+      "properties": {
+        "item": {
+          "$ref": "#/$defs/item"
+        },
+        "target": {
+          "$ref": "#/$defs/target"
+        },
+        "definition": {
+          "$ref": "resource.v1.schema.json"
+        },
+        "detail": {
+          "type": "string",
+          "maxLength": 300,
+          "not": {
+            "pattern": "[\\x00-\\x1f\\x7f-\\x9f]"
+          }
+        },
+        "stamp": {
+          "$ref": "#/$defs/digest"
+        },
+        "reference": {
+          "$ref": "#/$defs/digest"
+        },
+        "executable": {
+          "$ref": "#/$defs/path"
+        }
+      },
+      "if": {
+        "properties": {
+          "definition": {
+            "required": [
+              "launch"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "reference",
+          "executable"
+        ]
+      },
+      "else": {
+        "properties": {
+          "reference": false,
+          "executable": false
+        }
+      }
+    },
+    "receipt": {
+      "$ref": "#/$defs/link",
+      "required": [
+        "stamp"
+      ]
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "location"
+      ],
+      "properties": {
+        "location": {
+          "$ref": "#/$defs/digest"
+        },
+        "actual": {
+          "$ref": "#/$defs/digest"
+        },
+        "expected": {
+          "$ref": "#/$defs/digest"
+        },
+        "readiness": {
+          "$ref": "#/$defs/code"
+        }
+      }
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "manager",
+        "op"
+      ],
+      "properties": {
+        "schema": {
+          "const": 1
+        },
+        "manager": {
+          "$ref": "resource.v1.schema.json#/properties/manager"
+        },
+        "op": {
+          "enum": [
+            "describe",
+            "inspect",
+            "prepare",
+            "activate",
+            "detach"
+          ]
+        },
+        "root": {
+          "$ref": "#/$defs/path"
+        },
+        "choices": {
+          "type": "array",
+          "maxItems": 512,
+          "items": {
+            "$ref": "#/$defs/choice"
+          },
+          "minItems": 1
+        },
+        "previous": {
+          "$ref": "#/$defs/receipt"
+        },
+        "desired": {
+          "$ref": "#/$defs/link"
+        },
+        "change_id": {
+          "$ref": "#/$defs/digest"
+        },
+        "prepared": {
+          "$ref": "#/$defs/digest"
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "op": {
+              "const": "describe"
+            },
+            "previous": false,
+            "desired": false,
+            "change_id": false,
+            "prepared": false
+          },
+          "required": [
+            "root"
+          ]
+        },
+        {
+          "properties": {
+            "op": {
+              "const": "inspect"
+            },
+            "choices": false,
+            "prepared": false
+          },
+          "anyOf": [
+            {
+              "required": [
+                "previous"
+              ]
+            },
+            {
+              "required": [
+                "desired"
+              ]
+            }
+          ],
+          "dependentRequired": {
+            "root": [
+              "desired"
+            ]
+          }
+        },
+        {
+          "properties": {
+            "op": {
+              "const": "prepare"
+            },
+            "choices": false,
+            "prepared": false,
+            "desired": {
+              "$ref": "#/$defs/receipt"
+            }
+          },
+          "required": [
+            "change_id"
+          ],
+          "anyOf": [
+            {
+              "required": [
+                "previous"
+              ]
+            },
+            {
+              "required": [
+                "desired"
+              ]
+            }
+          ],
+          "dependentRequired": {
+            "root": [
+              "desired"
+            ],
+            "desired": [
+              "root"
+            ]
+          }
+        },
+        {
+          "properties": {
+            "op": {
+              "const": "activate"
+            },
+            "choices": false,
+            "desired": {
+              "$ref": "#/$defs/receipt"
+            }
+          },
+          "required": [
+            "root",
+            "desired",
+            "change_id",
+            "prepared"
+          ]
+        },
+        {
+          "properties": {
+            "op": {
+              "const": "detach"
+            },
+            "root": false,
+            "desired": false,
+            "choices": false
+          },
+          "required": [
+            "previous",
+            "change_id",
+            "prepared"
+          ]
+        }
+      ]
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "manager",
+        "op"
+      ],
+      "properties": {
+        "schema": {
+          "const": 1
+        },
+        "manager": {
+          "$ref": "resource.v1.schema.json#/properties/manager"
+        },
+        "op": {
+          "enum": [
+            "describe",
+            "inspect",
+            "prepare",
+            "activate",
+            "detach"
+          ]
+        },
+        "change_id": {
+          "$ref": "#/$defs/digest"
+        },
+        "key": {
+          "$ref": "resource.v1.schema.json#/properties/key"
+        },
+        "error": {
+          "$ref": "#/$defs/code"
+        },
+        "offers": {
+          "type": "array",
+          "maxItems": 512,
+          "items": {
+            "$ref": "#/$defs/offer"
+          }
+        },
+        "descriptions": {
+          "type": "array",
+          "maxItems": 512,
+          "items": {
+            "$ref": "#/$defs/description"
+          },
+          "minItems": 1
+        },
+        "observation": {
+          "$ref": "#/$defs/observation"
+        },
+        "prepared": {
+          "$ref": "#/$defs/digest"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "describe"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "key": false,
+              "change_id": false
+            }
+          },
+          "else": {
+            "required": [
+              "key"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "enum": [
+                  "prepare",
+                  "activate",
+                  "detach"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "change_id"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "error"
+            ]
+          },
+          "then": {
+            "properties": {
+              "offers": false,
+              "descriptions": false,
+              "observation": false,
+              "prepared": false
+            }
+          },
+          "else": {
+            "oneOf": [
+              {
+                "properties": {
+                  "op": {
+                    "const": "describe"
+                  },
+                  "prepared": false,
+                  "observation": false
+                },
+                "oneOf": [
+                  {
+                    "required": [
+                      "offers"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "descriptions"
+                    ]
+                  }
+                ]
+              },
+              {
+                "properties": {
+                  "op": {
+                    "const": "inspect"
+                  },
+                  "offers": false,
+                  "descriptions": false,
+                  "prepared": false
+                },
+                "required": [
+                  "observation"
+                ]
+              },
+              {
+                "properties": {
+                  "op": {
+                    "const": "prepare"
+                  },
+                  "offers": false,
+                  "descriptions": false,
+                  "observation": false
+                },
+                "required": [
+                  "prepared"
+                ]
+              },
+              {
+                "properties": {
+                  "op": {
+                    "const": "activate"
+                  },
+                  "offers": false,
+                  "descriptions": false,
+                  "observation": false,
+                  "prepared": false
+                }
+              },
+              {
+                "properties": {
+                  "op": {
+                    "const": "detach"
+                  },
+                  "offers": false,
+                  "descriptions": false,
+                  "observation": false,
+                  "prepared": false
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

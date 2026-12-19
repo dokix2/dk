@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+: "${DK_EXECUTABLE:?run with dk}"
+greeting=$("$DK_EXECUTABLE" greet "${1:-world}")
+case ",${DK_ENABLED_OPTIONAL-}," in
+    *,mark,*) exec "$DK_EXECUTABLE" mark "$greeting" ;;
+    *) printf '%s\n' "$greeting" ;;
+esac

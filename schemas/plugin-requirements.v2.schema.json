@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "dk plugin dependencies v2",
+  "description": "The ordered declarations in requires_plugins. dk additionally validates command identity and version bounds.",
+  "type": "array",
+  "maxItems": 32,
+  "uniqueItems": true,
+  "items": {
+    "$ref": "#/$defs/requirement"
+  },
+  "$defs": {
+    "stable": {
+      "type": "string",
+      "maxLength": 100,
+      "pattern": "^v?(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "requirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "from"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "plugin.v1.schema.json#/properties/id"
+        },
+        "from": {
+          "enum": [
+            "marketplace",
+            "self"
+          ]
+        },
+        "exact": {
+          "$ref": "plugin.v1.schema.json#/properties/version"
+        },
+        "min": {
+          "$ref": "#/$defs/stable"
+        },
+        "before": {
+          "$ref": "#/$defs/stable"
+        },
+        "optional": {
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "exact"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "min"
+                ]
+              },
+              {
+                "required": [
+                  "before"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "required": [
+            "min",
+            "before"
+          ],
+          "not": {
+            "required": [
+              "exact"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

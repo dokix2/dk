@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "dk-agent v1 item manifests",
+  "description": "Validate the appropriate definition for the source directory. The manager checks target support and provider membership.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/skill"
+    },
+    {
+      "$ref": "#/$defs/hook"
+    },
+    {
+      "$ref": "#/$defs/mcp"
+    }
+  ],
+  "$defs": {
+    "common": {
+      "type": "object",
+      "required": [
+        "schema",
+        "id",
+        "version",
+        "requires_plugins"
+      ],
+      "properties": {
+        "schema": {
+          "const": 1
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,62}$"
+        },
+        "version": {
+          "$ref": "../../schemas/plugin.v1.schema.json#/properties/version"
+        },
+        "requires_plugins": {
+          "$ref": "../../schemas/resource.v1.schema.json#/properties/requires_plugins"
+        },
+        "requires": {
+          "$ref": "../../schemas/resource.v1.schema.json#/properties/requires"
+        }
+      }
+    },
+    "skill": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/common"
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "hook": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/common"
+        }
+      ],
+      "required": [
+        "hook"
+      ],
+      "properties": {
+        "hook": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "events",
+            "launch"
+          ],
+          "properties": {
+            "events": {
+              "type": "object",
+              "minProperties": 1,
+              "maxProperties": 3,
+              "propertyNames": {
+                "enum": [
+                  "claude",
+                  "codex",
+                  "antigravity"
+                ]
+              },
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+              }
+            },
+            "launch": {
+              "$ref": "../../schemas/resource.v1.schema.json#/properties/launch"
+            }
+          }
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "mcp": {
+      "type": "object",
+      "allOf": [
+        {
+          "$ref": "#/$defs/common"
+        }
+      ],
+      "required": [
+        "mcp"
+      ],
+      "properties": {
+        "mcp": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "transport",
+                "launch"
+              ],
+              "properties": {
+                "transport": {
+                  "const": "stdio"
+                },
+                "launch": {
+                  "$ref": "../../schemas/resource.v1.schema.json#/properties/launch"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "transport",
+                "url"
+              ],
+              "properties": {
+                "transport": {
+                  "const": "http"
+                },
+                "url": {
+                  "type": "string",
+                  "maxLength": 2048,
+                  "pattern": "^https://[^/?#@\\s\\\\]+(?:/[^?#\\s\\\\]*)?$",
+                  "not": {
+                    "pattern": "[\\s\\u0000-\\u001f\\u007f-\\u009f]"
+                  }
+                },
+                "credential_ref": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]{0,62}$"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "unevaluatedProperties": false
+    }
+  }
+}

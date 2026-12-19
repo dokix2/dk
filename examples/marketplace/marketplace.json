@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "name": "Local examples",
+  "plugins": [
+    {
+      "schema": 1,
+      "id": "count",
+      "version": "0.1.0",
+      "protocol": 1,
+      "platforms": {
+        "darwin-amd64": {
+          "source": "count/dk-count",
+          "sha256": "72cc42d1aab162d42c758414be301052d947bc6318c85ac8498f2a567a7eab9b"
+        },
+        "darwin-arm64": {
+          "source": "count/dk-count",
+          "sha256": "72cc42d1aab162d42c758414be301052d947bc6318c85ac8498f2a567a7eab9b"
+        },
+        "linux-amd64": {
+          "source": "count/dk-count",
+          "sha256": "72cc42d1aab162d42c758414be301052d947bc6318c85ac8498f2a567a7eab9b"
+        },
+        "linux-arm64": {
+          "source": "count/dk-count",
+          "sha256": "72cc42d1aab162d42c758414be301052d947bc6318c85ac8498f2a567a7eab9b"
+        }
+      },
+      "description": "Count the supplied arguments.",
+      "keywords": [
+        "arguments",
+        "demo"
+      ]
+    },
+    {
+      "schema": 1,
+      "id": "hello",
+      "version": "1.0.0",
+      "protocol": 1,
+      "platforms": {
+        "darwin-amd64": {
+          "source": "hello/dk-hello",
+          "sha256": "5ad32b8f759ffb946cbe574347b11daf87d70e8a3060090b086f2d9f210bebaf"
+        },
+        "darwin-arm64": {
+          "source": "hello/dk-hello",
+          "sha256": "5ad32b8f759ffb946cbe574347b11daf87d70e8a3060090b086f2d9f210bebaf"
+        },
+        "linux-amd64": {
+          "source": "hello/dk-hello",
+          "sha256": "5ad32b8f759ffb946cbe574347b11daf87d70e8a3060090b086f2d9f210bebaf"
+        },
+        "linux-arm64": {
+          "source": "hello/dk-hello",
+          "sha256": "5ad32b8f759ffb946cbe574347b11daf87d70e8a3060090b086f2d9f210bebaf"
+        }
+      },
+      "description": "Print a greeting for the supplied name.",
+      "keywords": [
+        "greeting",
+        "demo"
+      ]
+    }
+  ]
+}

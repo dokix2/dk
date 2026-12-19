@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "search",
+  "version": "2.1.0",
+  "requires_plugins": [],
+  "requires": [
+    {
+      "tool": "search-server",
+      "phase": "run",
+      "version": "3"
+    }
+  ],
+  "mcp": {
+    "transport": "stdio",
+    "launch": {
+      "tool": "search-server",
+      "args": [
+        "serve",
+        "--stdio"
+      ]
+    }
+  }
+}

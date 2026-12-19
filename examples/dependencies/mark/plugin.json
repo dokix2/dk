@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "mark",
+  "version": "1.0.0",
+  "protocol": 1,
+  "platforms": {
+    "darwin-amd64": {
+      "source": "mark/dk-mark",
+      "sha256": "30f1659733b3d8408772cac2027511a8d838a554450dded87e419c9569f77322"
+    },
+    "darwin-arm64": {
+      "source": "mark/dk-mark",
+      "sha256": "30f1659733b3d8408772cac2027511a8d838a554450dded87e419c9569f77322"
+    },
+    "linux-amd64": {
+      "source": "mark/dk-mark",
+      "sha256": "30f1659733b3d8408772cac2027511a8d838a554450dded87e419c9569f77322"
+    },
+    "linux-arm64": {
+      "source": "mark/dk-mark",
+      "sha256": "30f1659733b3d8408772cac2027511a8d838a554450dded87e419c9569f77322"
+    }
+  },
+  "description": "Enclose a message in square brackets."
+}

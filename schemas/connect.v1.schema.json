@@ -1,0 +1,293 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "dk connect v1 — calls and responses",
+  "description": "Message envelopes and approval rules. Named method parameters are documented in docs/connect.md. Send one message per UTF-8 line, up to 1 MiB.",
+  "oneOf": [
+    {"$ref": "#/$defs/request"},
+    {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": {"$ref": "#/$defs/request"}
+    },
+    {"$ref": "#/$defs/response"},
+    {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": {"$ref": "#/$defs/response"}
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": [
+        "string",
+        "integer"
+      ],
+      "minimum": -9223372036854775808,
+      "maximum": 9223372036854775807
+    },
+    "read": {
+      "enum": [
+        "core.outdated",
+        "core.shellenv",
+        "core.status",
+        "env.machines",
+        "env.outdated",
+        "env.plan",
+        "env.show",
+        "env.status",
+        "feature.list",
+        "hello",
+        "inspect",
+        "machine.list",
+        "machine.status",
+        "marketplace.build",
+        "marketplace.list",
+        "marketplace.search",
+        "marketplace.validate",
+        "plugin.info",
+        "plugin.list",
+        "plugin.outdated",
+        "plugin.validate",
+        "plugin.why",
+        "resource.list",
+        "resource.markets",
+        "resource.plan",
+        "resource.status",
+        "schedule.list",
+        "schedule.show",
+        "setup.choices",
+        "setup.plan"
+      ]
+    },
+    "review": {
+      "enum": [
+        "core.install_self",
+        "core.uninstall_self",
+        "core.update",
+        "core.update_self",
+        "env.bind",
+        "env.init",
+        "machine.add",
+        "machine.provision",
+        "machine.remove",
+        "marketplace.add",
+        "marketplace.remove",
+        "marketplace.update",
+        "plugin.call",
+        "plugin.install",
+        "plugin.pin",
+        "plugin.remove",
+        "plugin.rollback",
+        "plugin.unpin",
+        "plugin.update",
+        "schedule.disable",
+        "schedule.edit",
+        "schedule.enable"
+      ]
+    },
+    "apply": {
+      "enum": [
+        "env.apply",
+        "resource.apply",
+        "setup.apply"
+      ]
+    },
+    "terminal": {
+      "enum": [
+        "env.exec",
+        "plugin.run"
+      ]
+    },
+    "approval": {
+      "type": "object",
+      "required": [
+        "approved",
+        "plan_id"
+      ],
+      "properties": {
+        "approved": {"const": true},
+        "plan_id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {"properties": {"method": {"const": "core.update_self"}}},
+          "then": {"properties": {"params": {
+            "type": "object", "additionalProperties": false,
+            "properties": {
+              "from": {"type": "string", "pattern": "^github:[a-zA-Z0-9][a-zA-Z0-9-]{0,38}/[a-zA-Z0-9][a-zA-Z0-9_.-]{0,99}$"},
+              "version": {"type": "string", "pattern": "^v?(0|[1-9][0-9]{0,4})([.](0|[1-9][0-9]{0,4})){2}$"},
+              "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+              "approved": {"type": "boolean"}, "plan_id": {"type": "string"}
+            }
+          }}}
+        },
+        {
+          "if": {"properties": {"method": {"const": "core.uninstall_self"}}},
+          "then": {"properties": {"params": {
+            "type": "object", "additionalProperties": false,
+            "properties": {"approved": {"type": "boolean"}, "plan_id": {"type": "string"}}
+          }}}
+        },
+        {
+          "if": {"properties": {"method": {"enum": ["schedule.enable","schedule.disable","schedule.edit"]}}},
+          "then": {"required": ["params"], "properties": {"params": {
+            "type": "object", "additionalProperties": false, "required": ["name"],
+            "properties": {
+              "name": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,62}\\.[a-z][a-z0-9-]{0,62}$"},
+              "approved": {"type":"boolean"}, "plan_id": {"type":"string"},
+              "every": {"$ref":"command.v1.schema.json#/$defs/job/properties/every"},
+              "at": {"$ref":"command.v1.schema.json#/$defs/job/properties/at"},
+              "timezone": {"$ref":"command.v1.schema.json#/$defs/job/properties/timezone"}
+            }
+          }}}
+        },
+        {
+          "if": {"properties": {"method": {"const": "schedule.edit"}}},
+          "then": {"properties": {"params": {"oneOf": [
+            {"required":["every"], "not":{"anyOf":[{"required":["at"]},{"required":["timezone"]}]}},
+            {"required":["at"], "not":{"required":["every"]}}
+          ]}}}
+        },
+        {
+          "if": {"properties": {"method": {"enum":["schedule.enable","schedule.disable"]}}},
+          "then": {"properties":{"params":{"not":{"anyOf":[{"required":["at"]},{"required":["timezone"]},{"required":["every"]}]}}}}
+        },
+        {
+          "if": {"properties": {"method": {"const": "schedule.list"}}},
+          "then": {"properties": {"params": {
+            "type": "object", "additionalProperties": false,
+            "properties": {"live": {"type": "boolean"}}
+          }}}
+        },
+        {
+          "if": {"properties": {"method": {"const": "schedule.show"}}},
+          "then": {"required": ["params"], "properties": {"params": {
+            "type": "object", "additionalProperties": false, "required": ["name"],
+            "properties": {"name": {"type": "string", "minLength": 1, "maxLength": 4096}, "live": {"type": "boolean"}}
+          }}}
+        }
+      ],
+      "if": {"properties": {"method": {"const": "plugin.call"}}},
+      "then": {
+        "required": ["params"],
+        "properties": {"params": {"$ref": "command.v1.schema.json#/$defs/call"}}
+      },
+      "required": [
+        "jsonrpc",
+        "id",
+        "method"
+      ],
+      "properties": {
+        "jsonrpc": {"const": "2.0"},
+        "id": {"$ref": "#/$defs/id"},
+        "method": {"type": "string"},
+        "params": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z][a-z0-9_]*$"
+          }
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "method": {
+              "oneOf": [
+                {"$ref": "#/$defs/read"},
+                {"$ref": "#/$defs/terminal"}
+              ]
+            },
+            "params": {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": ["approved"]
+                  },
+                  {
+                    "required": ["plan_id"]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "properties": {
+            "method": {"$ref": "#/$defs/review"},
+            "params": {
+              "oneOf": [
+                {"$ref": "#/$defs/approval"},
+                {
+                  "properties": {
+                    "approved": {"const": false}
+                  },
+                  "not": {
+                    "required": ["plan_id"]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "required": ["params"],
+          "properties": {
+            "method": {"$ref": "#/$defs/apply"},
+            "params": {"$ref": "#/$defs/approval"}
+          }
+        }
+      ]
+    },
+    "response": {
+      "type": "object",
+      "required": [
+        "jsonrpc",
+        "id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "jsonrpc": {"const": "2.0"},
+        "id": {
+          "oneOf": [
+            {"$ref": "#/$defs/id"},
+            {"type": "null"}
+          ]
+        },
+        "error": {
+          "type": "object",
+          "required": [
+            "code",
+            "message"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "code": {"type": "integer"},
+            "message": {"type": "string"},
+            "data": {"type": "string"}
+          }
+        },
+        "result": true
+      },
+      "oneOf": [
+        {
+          "required": ["result"],
+          "properties": {
+            "id": {"$ref": "#/$defs/id"}
+          }
+        },
+        {
+          "required": ["error"]
+        }
+      ]
+    }
+  }
+}

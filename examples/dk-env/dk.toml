@@ -1,0 +1,5 @@
+schema = 1
+
+# Choose with --environment minimal. Profiles can also select a toolset.
+[environments.minimal]
+toolset = "minimal"

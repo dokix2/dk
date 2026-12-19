@@ -1,0 +1,3 @@
+# A toolset replaces the root tool definitions and keeps the machine list.
+# No managed runtimes in this toolset.
+[tools]

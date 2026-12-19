@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "dk command v1 — one isolated plugin exchange",
+  "oneOf": [
+    {"$ref": "#/$defs/request"},
+    {"$ref": "#/$defs/response"}
+  ],
+  "$defs": {
+    "name": {"$ref": "plugin.v1.schema.json#/properties/id"},
+    "action": {
+      "type": "string", "maxLength": 63,
+      "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)*$"
+    },
+    "declaration": {
+      "type": "object", "additionalProperties": false,
+      "required": ["version", "actions"],
+      "properties": {
+        "version": {"const": 1},
+        "actions": {
+          "type": "object", "minProperties": 1, "maxProperties": 64,
+          "propertyNames": {"$ref": "#/$defs/action"},
+          "additionalProperties": {"enum": ["read", "review"]}
+        },
+        "scheduled_jobs": {
+          "type": "object", "minProperties": 1, "maxProperties": 32,
+          "propertyNames": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,62}$"},
+          "additionalProperties": {"$ref": "#/$defs/job"}
+        }
+      }
+    },
+    "job": {
+      "description": "Unregistered local candidate. Core also checks action membership, input and interval bounds.",
+      "type": "object", "additionalProperties": false,
+      "required": ["title", "action"],
+      "properties": {
+        "title": {
+          "type": "string", "minLength": 1, "maxLength": 96,
+          "pattern": "^(?!\\s)(?!.*\\s$)[^\\x00-\\x1f\\x7f-\\x9f\\u200b-\\u200f\\u2028-\\u202e\\u2060-\\u206f]+$"
+        },
+        "action": {"$ref": "#/$defs/action"},
+        "input": {"$ref": "#/$defs/input"},
+        "every": {"type": "string", "pattern": "^([0-9]+(\\.[0-9]+)?(h|m|s))+$"},
+        "at": {
+          "type": "array", "minItems": 1, "maxItems": 48, "uniqueItems": true,
+          "items": {"type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"}
+        },
+        "timezone": {"type": "string", "maxLength": 80, "pattern": "^[A-Za-z0-9_+.-]+(/[A-Za-z0-9_+.-]+)*$"}
+      },
+      "oneOf": [
+        {"required": ["every"], "not": {"anyOf": [{"required": ["at"]}, {"required": ["timezone"]}]}},
+        {"required": ["at", "timezone"], "not": {"required": ["every"]}}
+      ]
+    },
+    "input": {
+      "type": "object",
+      "propertyNames": {"pattern": "^[a-z][a-z0-9_]*$"},
+      "additionalProperties": {"$ref": "#/$defs/value"}
+    },
+    "value": {
+      "oneOf": [
+        {"type": ["string", "number", "boolean"]},
+        {"$ref": "#/$defs/input"},
+        {"type": "array", "items": {"$ref": "#/$defs/value"}}
+      ]
+    },
+    "call": {
+      "type": "object", "additionalProperties": false,
+      "required": ["name", "action"],
+      "properties": {
+        "name": {"$ref": "#/$defs/name"},
+        "action": {"$ref": "#/$defs/action"},
+        "input": {"$ref": "#/$defs/input"},
+        "approved": {"type": "boolean"},
+        "plan_id": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+      },
+      "if": {"required": ["approved"], "properties": {"approved": {"const": true}}},
+      "then": {"required": ["plan_id"]},
+      "else": {"not": {"required": ["plan_id"]}}
+    },
+    "stage": {"enum": ["read", "plan", "apply"]},
+    "request": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schema", "name", "action", "stage", "input"],
+      "properties": {
+        "schema": {"const": 1},
+        "name": {"$ref": "#/$defs/name"},
+        "action": {"$ref": "#/$defs/action"},
+        "stage": {"$ref": "#/$defs/stage"},
+        "input": {"$ref": "#/$defs/input"},
+        "review": {"type": "object"}
+      },
+      "if": {"properties": {"stage": {"const": "apply"}}},
+      "then": {"required": ["review"]},
+      "else": {"not": {"required": ["review"]}}
+    },
+    "problem": {
+      "type": "object", "additionalProperties": false,
+      "required": ["code", "message"],
+      "properties": {
+        "code": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$"},
+        "message": {"type": "string", "minLength": 1, "maxLength": 2048},
+        "cause": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$"},
+        "http_status": {"type": "integer", "minimum": 100, "maximum": 599},
+        "retry_after_seconds": {"type": "number", "minimum": 0}
+      }
+    },
+    "response": {
+      "$ref": "#/$defs/outcome",
+      "unevaluatedProperties": false
+    },
+    "result": {
+      "description": "CLI output and plugin.call result, with fields added by the host",
+      "$ref": "#/$defs/outcome",
+      "type": "object",
+      "required": ["exit_code"],
+      "properties": {
+        "exit_code": {"type": "integer", "minimum": 0, "maximum": 3},
+        "can_apply": {"const": true},
+        "plan_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"state": {"const": "ok"}}},
+          "then": {"properties": {"exit_code": {"const": 0}}},
+          "else": {"properties": {"exit_code": {"minimum": 1}}}
+        },
+        {
+          "if": {"properties": {"stage": {"const": "plan"}, "state": {"const": "ok"}}},
+          "then": {"required": ["plan_id", "can_apply"]},
+          "else": {"not": {"anyOf": [{"required": ["plan_id"]}, {"required": ["can_apply"]}]}}
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "outcome": {
+      "type": "object",
+      "required": ["schema", "name", "action", "stage", "state", "data", "error"],
+      "properties": {
+        "schema": {"const": 1},
+        "name": {"$ref": "#/$defs/name"},
+        "action": {"$ref": "#/$defs/action"},
+        "stage": {"$ref": "#/$defs/stage"},
+        "state": {"enum": ["ok", "failed", "partial", "unknown"]},
+        "data": {"type": ["object", "null"]},
+        "error": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/problem"}]}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"state": {"const": "ok"}}},
+          "then": {"properties": {"data": {"type": "object"}, "error": {"type": "null"}}},
+          "else": {"properties": {"error": {"$ref": "#/$defs/problem"}}}
+        },
+        {
+          "if": {"properties": {"stage": {"const": "plan"}}},
+          "then": {"properties": {"state": {"enum": ["ok", "failed"]}}}
+        },
+        {
+          "if": {"properties": {"state": {"const": "partial"}}},
+          "then": {"properties": {"data": {"type": "object"}}}
+        }
+      ]
+    }
+  }
+}

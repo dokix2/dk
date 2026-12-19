@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "dk resource v1",
+  "description": "Definition of a single enabled selection. Omit desired and supply previous when detaching. The manager owns the payload format.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "manager",
+    "key",
+    "state",
+    "version",
+    "content_sha256",
+    "requires_plugins",
+    "enabled_optional",
+    "payload"
+  ],
+  "properties": {
+    "schema": {
+      "const": 1
+    },
+    "manager": {
+      "$ref": "plugin.v1.schema.json#/properties/id"
+    },
+    "key": {
+      "type": "string",
+      "maxLength": 128,
+      "pattern": "^[a-z0-9][a-z0-9.-]*$"
+    },
+    "state": {
+      "const": "enabled"
+    },
+    "version": {
+      "$ref": "plugin.v1.schema.json#/properties/version"
+    },
+    "content_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "SHA-256 of the published item content, independent of per-machine choices and generated target files."
+    },
+    "requires_plugins": {
+      "$ref": "plugin-requirements.v2.schema.json",
+      "items": {
+        "properties": {
+          "from": {
+            "const": "marketplace"
+          }
+        }
+      }
+    },
+    "requires": {
+      "$ref": "plugin.v1.schema.json#/properties/requires",
+      "description": "Direct runtime tool requirements. Omission means an empty list.",
+      "items": {
+        "properties": {
+          "phase": {
+            "const": "run"
+          }
+        }
+      }
+    },
+    "launch": {
+      "description": "An optional, reviewable invocation of one directly required provider. The host checks membership, selection and version before use.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "args"
+      ],
+      "oneOf": [
+        {
+          "required": [
+            "plugin"
+          ]
+        },
+        {
+          "required": [
+            "tool"
+          ]
+        }
+      ],
+      "properties": {
+        "plugin": {
+          "$ref": "plugin.v1.schema.json#/properties/id"
+        },
+        "tool": {
+          "$ref": "plugin.v1.schema.json#/$defs/requirement/properties/tool",
+          "not": {
+            "const": "dk"
+          }
+        },
+        "args": {
+          "type": "array",
+          "maxItems": 64,
+          "items": {
+            "type": "string",
+            "maxLength": 1024,
+            "not": {
+              "pattern": "[\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029]"
+            }
+          }
+        }
+      }
+    },
+    "enabled_optional": {
+      "type": "array",
+      "maxItems": 32,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "plugin.v1.schema.json#/properties/id"
+      }
+    },
+    "payload": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[^A-Z]*$"
+      }
+    }
+  }
+}

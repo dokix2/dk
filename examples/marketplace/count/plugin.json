@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "count",
+  "version": "0.1.0",
+  "protocol": 1,
+  "description": "Count the supplied arguments.",
+  "keywords": [
+    "arguments",
+    "demo"
+  ],
+  "platforms": {
+    "darwin-arm64": {
+      "source": "count/dk-count",
+      "sha256": "72cc42d1aab162d42c758414be301052d947bc6318c85ac8498f2a567a7eab9b"
+    },
+    "darwin-amd64": {
+      "source": "count/dk-count",
+      "sha256": "72cc42d1aab162d42c758414be301052d947bc6318c85ac8498f2a567a7eab9b"
+    },
+    "linux-arm64": {
+      "source": "count/dk-count",
+      "sha256": "72cc42d1aab162d42c758414be301052d947bc6318c85ac8498f2a567a7eab9b"
+    },
+    "linux-amd64": {
+      "source": "count/dk-count",
+      "sha256": "72cc42d1aab162d42c758414be301052d947bc6318c85ac8498f2a567a7eab9b"
+    }
+  }
+}

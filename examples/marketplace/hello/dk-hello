@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+case "${1-}" in
+    --version) printf '%s\n' 'hello 1.0.0' ;;
+    *) printf 'Hello, %s!\n' "${1:-world}" ;;
+esac

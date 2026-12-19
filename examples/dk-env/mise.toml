@@ -1,0 +1,11 @@
+# The root file owns the machine inventory. Binding the current computer as
+# "workstation" does not open an SSH connection.
+[bootstrap.remote.hosts.workstation]
+host = "workstation"
+
+[tools]
+node = "22"
+
+# To add a second machine, use an SSH alias you already trust.
+# [bootstrap.remote.hosts.laptop]
+# host = "my-laptop"

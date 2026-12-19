@@ -1,0 +1,95 @@
+{
+  "schema": 2,
+  "name": "Dependency examples",
+  "plugins": [
+    {
+      "schema": 1,
+      "id": "greet",
+      "version": "1.0.0",
+      "protocol": 1,
+      "platforms": {
+        "darwin-amd64": {
+          "source": "greet/dk-greet",
+          "sha256": "b726564791955062401566eb6bf9a0d16e3abf925d7f43b7a25565d17c446ae6"
+        },
+        "darwin-arm64": {
+          "source": "greet/dk-greet",
+          "sha256": "b726564791955062401566eb6bf9a0d16e3abf925d7f43b7a25565d17c446ae6"
+        },
+        "linux-amd64": {
+          "source": "greet/dk-greet",
+          "sha256": "b726564791955062401566eb6bf9a0d16e3abf925d7f43b7a25565d17c446ae6"
+        },
+        "linux-arm64": {
+          "source": "greet/dk-greet",
+          "sha256": "b726564791955062401566eb6bf9a0d16e3abf925d7f43b7a25565d17c446ae6"
+        }
+      },
+      "description": "Print a greeting for the supplied name."
+    },
+    {
+      "schema": 1,
+      "id": "mark",
+      "version": "1.0.0",
+      "protocol": 1,
+      "platforms": {
+        "darwin-amd64": {
+          "source": "mark/dk-mark",
+          "sha256": "30f1659733b3d8408772cac2027511a8d838a554450dded87e419c9569f77322"
+        },
+        "darwin-arm64": {
+          "source": "mark/dk-mark",
+          "sha256": "30f1659733b3d8408772cac2027511a8d838a554450dded87e419c9569f77322"
+        },
+        "linux-amd64": {
+          "source": "mark/dk-mark",
+          "sha256": "30f1659733b3d8408772cac2027511a8d838a554450dded87e419c9569f77322"
+        },
+        "linux-arm64": {
+          "source": "mark/dk-mark",
+          "sha256": "30f1659733b3d8408772cac2027511a8d838a554450dded87e419c9569f77322"
+        }
+      },
+      "description": "Enclose a message in square brackets."
+    },
+    {
+      "schema": 2,
+      "id": "message",
+      "version": "1.0.0",
+      "protocol": 1,
+      "platforms": {
+        "darwin-amd64": {
+          "source": "message/dk-message",
+          "sha256": "ec008649dd3de6e744c5e6c03da6b9ef8d5a754e3f558173bc9bc42c9a14bf11"
+        },
+        "darwin-arm64": {
+          "source": "message/dk-message",
+          "sha256": "ec008649dd3de6e744c5e6c03da6b9ef8d5a754e3f558173bc9bc42c9a14bf11"
+        },
+        "linux-amd64": {
+          "source": "message/dk-message",
+          "sha256": "ec008649dd3de6e744c5e6c03da6b9ef8d5a754e3f558173bc9bc42c9a14bf11"
+        },
+        "linux-arm64": {
+          "source": "message/dk-message",
+          "sha256": "ec008649dd3de6e744c5e6c03da6b9ef8d5a754e3f558173bc9bc42c9a14bf11"
+        }
+      },
+      "requires_plugins": [
+        {
+          "id": "greet",
+          "from": "self",
+          "min": "1.0.0",
+          "before": "2.0.0"
+        },
+        {
+          "id": "mark",
+          "from": "self",
+          "exact": "1.0.0",
+          "optional": true
+        }
+      ],
+      "description": "Compose a greeting with an optional decoration."
+    }
+  ]
+}

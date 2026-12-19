@@ -1,0 +1,83 @@
+#!/bin/sh
+# The release builder embeds the repository, version and binary digests here.
+# Run the install.sh from a trusted release. Only a fresh install is approved.
+set -eu
+
+fail() {
+    printf 'dk installer: %s\n' "$*" >&2
+    exit 1
+}
+
+install_dk() {
+    [ "$#" -eq 0 ] || fail 'This installer takes no arguments.'
+    umask 077
+    version='@VERSION@'
+    repo='@REPOSITORY@'
+    case "$version" in
+        @*) fail 'Download install.sh from a published dk release.' ;;
+    esac
+    case "${HOME:-}" in
+        /?*) ;;
+        *) fail 'Set HOME to your absolute home directory.' ;;
+    esac
+    case "${TMPDIR:-/tmp}" in
+        /*) ;;
+        *) fail 'TMPDIR must be absolute.' ;;
+    esac
+
+    os=$(uname -s)
+    arch=$(uname -m)
+    case "$os-$arch" in
+        Darwin-arm64|Darwin-aarch64) target=darwin-arm64; expected='@darwin-arm64@' ;;
+        Darwin-x86_64|Darwin-amd64)  target=darwin-amd64; expected='@darwin-amd64@' ;;
+        Linux-arm64|Linux-aarch64)   target=linux-arm64;  expected='@linux-arm64@' ;;
+        Linux-x86_64|Linux-amd64)     target=linux-amd64;  expected='@linux-amd64@' ;;
+        *) fail "Unsupported platform $os $arch." ;;
+    esac
+
+    command -v curl >/dev/null 2>&1 || fail 'Install curl and try again.'
+    if command -v sha256sum >/dev/null 2>&1; then
+        checksum() { sha256sum; }
+    elif command -v shasum >/dev/null 2>&1; then
+        checksum() { shasum -a 256; }
+    else
+        fail 'Install sha256sum or shasum and try again.'
+    fi
+
+    temp=$(mktemp -d "${TMPDIR:-/tmp}/dk-install.XXXXXXXXXX")
+    trap 'rm -rf "$temp"' EXIT
+    trap 'exit 1' HUP INT TERM
+    file=$temp/dk
+    printf 'Downloading dk %s for %s\n' "$version" "$target"
+    curl -q --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+        --connect-timeout 15 --max-time 180 --retry 2 --max-filesize 268435456 \
+        --output "$file" "https://github.com/$repo/releases/download/v$version/dk-$target" ||
+        fail 'Could not download the release binary.'
+    actual=$(checksum < "$file")
+    [ "${actual%% *}" = "$expected" ] || fail 'SHA-256 mismatch. Discarding the download.'
+    chmod 700 "$file"
+    [ "$("$file" version)" = "$version" ] || fail 'Unexpected dk version.'
+
+    # Accept only the exact new-install report for these bytes. The host checks
+    # the plan again under lock, including any change to the destination.
+    report=$("$file" core install-self --json)
+    case "$report" in
+        *'"action":"noop","state":"ok",'*)
+            printf 'dk %s is already installed.\n' "$version" ;;
+        *'"action":"replace",'*)
+            fail 'A different dk is installed. Review dk core update-self instead.' ;;
+        *)
+            plan=$(printf '%s\n' "$report" | sed -n 's/^.*"target_sha256":"'"$expected"'","action":"install","state":"changes","plan_id":"\([0-9a-f]\{64\}\)"}$/\1/p')
+            [ -n "$plan" ] || fail 'Could not confirm a fresh installation plan.'
+            "$file" core install-self --yes --plan-id "$plan" >/dev/null
+            printf 'Installed dk %s in ~/.local/bin/dk\n' "$version" ;;
+    esac
+    case ":${PATH:-}:" in
+        *":$HOME/.local/bin:"*) ;;
+        *) printf '%s\n' 'Add ~/.local/bin to PATH in your shell startup file.' "For now, run export PATH=\"\$HOME/.local/bin:\$PATH\"" ;;
+    esac
+    printf '%s\n' 'Next, run dk version'
+}
+
+# Keep the only invocation at the end so an incomplete function cannot install.
+install_dk "$@"

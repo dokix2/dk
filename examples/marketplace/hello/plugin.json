@@ -1,0 +1,29 @@
+{
+  "schema": 1,
+  "id": "hello",
+  "version": "1.0.0",
+  "protocol": 1,
+  "description": "Print a greeting for the supplied name.",
+  "keywords": [
+    "greeting",
+    "demo"
+  ],
+  "platforms": {
+    "darwin-arm64": {
+      "source": "hello/dk-hello",
+      "sha256": "5ad32b8f759ffb946cbe574347b11daf87d70e8a3060090b086f2d9f210bebaf"
+    },
+    "darwin-amd64": {
+      "source": "hello/dk-hello",
+      "sha256": "5ad32b8f759ffb946cbe574347b11daf87d70e8a3060090b086f2d9f210bebaf"
+    },
+    "linux-arm64": {
+      "source": "hello/dk-hello",
+      "sha256": "5ad32b8f759ffb946cbe574347b11daf87d70e8a3060090b086f2d9f210bebaf"
+    },
+    "linux-amd64": {
+      "source": "hello/dk-hello",
+      "sha256": "5ad32b8f759ffb946cbe574347b11daf87d70e8a3060090b086f2d9f210bebaf"
+    }
+  }
+}

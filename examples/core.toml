@@ -1,0 +1,8 @@
+# Example policy for dk itself. Installing this example is optional.
+schema = 1
+
+[core.versions]
+git  = "2.54.0"
+gh   = "2.105.0"
+mise = ">=2026.12.9"
+brew = ">=7.0.0"

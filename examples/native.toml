@@ -1,0 +1,11 @@
+schema = 1
+
+# Install from the vendor once. Keep the CLI's own update flow.
+[native]
+claude = "latest"
+codex = "latest"
+agy = "latest"
+
+# Optional override for --environment minimal
+[environments.minimal.native]
+agy = "ignore"

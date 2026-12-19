@@ -1,0 +1,6 @@
+{"jsonrpc":"2.0","id":1,"method":"hello"}
+{"jsonrpc":"2.0","id":2,"method":"machine.list"}
+{"jsonrpc":"2.0","id":3,"method":"setup.choices"}
+{"jsonrpc":"2.0","id":4,"method":"marketplace.list"}
+{"jsonrpc":"2.0","id":5,"method":"plugin.list"}
+{"jsonrpc":"2.0","id":6,"method":"schedule.list"}

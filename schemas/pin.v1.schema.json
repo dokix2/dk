@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "dk environment plugin pin v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "marketplace",
+    "source_sha256",
+    "plugin"
+  ],
+  "properties": {
+    "schema": {
+      "const": 1
+    },
+    "marketplace": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 63,
+      "pattern": "^[a-z][a-z0-9-]{0,62}$"
+    },
+    "source_sha256": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "plugin": {
+      "allOf": [
+        {
+          "$ref": "plugin.v1.schema.json"
+        },
+        {
+          "properties": {
+            "platforms": {
+              "additionalProperties": {
+                "properties": {
+                  "source": {
+                    "$ref": "plugin.v1.schema.json#/$defs/portableSource"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,4 @@
+# This profile applies only to the machine named workstation.
+# The machine owns any existing CLI installation.
+[native]
+codex = "ignore"

@@ -1,0 +1,4 @@
+# These macOS examples are opt-in. No default plan selects an optional app.
+[optional]
+browser = { package = "brew-cask:firefox", app = "Firefox.app", bundle_id = "org.mozilla.firefox" }
+jq = { package = "brew:jq" }

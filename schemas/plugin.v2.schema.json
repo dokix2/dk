@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "dk plugin v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "id",
+    "version",
+    "protocol",
+    "description",
+    "platforms",
+    "requires_plugins"
+  ],
+  "properties": {
+    "schema": {
+      "const": 2
+    },
+    "id": {
+      "$ref": "plugin.v1.schema.json#/properties/id"
+    },
+    "version": {
+      "$ref": "plugin.v1.schema.json#/properties/version"
+    },
+    "protocol": {
+      "$ref": "plugin.v1.schema.json#/properties/protocol"
+    },
+    "description": {
+      "$ref": "plugin.v1.schema.json#/properties/description"
+    },
+    "keywords": {
+      "$ref": "plugin.v1.schema.json#/properties/keywords"
+    },
+    "platforms": {
+      "$ref": "plugin.v1.schema.json#/properties/platforms"
+    },
+    "requires": {
+      "$ref": "plugin.v1.schema.json#/properties/requires"
+    },
+    "requires_plugins": {
+      "$ref": "plugin-requirements.v2.schema.json"
+    }
+  }
+}
