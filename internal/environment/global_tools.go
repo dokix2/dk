@@ -48,7 +48,11 @@ func (l *local) globalTool(it Item, name string, tool mise.Tool) Item {
 }
 
 func (l *local) globalCommand(it Item, exe string) Item {
-	inv := coretools.Native.Discover(l.paths.Home, l.paths.Data, exe)
+	discover := coretools.Native.Discover
+	if strings.HasPrefix(it.ID, "tool:npm:") {
+		discover = coretools.Native.DiscoverCLI
+	}
+	inv := discover(l.paths.Home, l.paths.Data, exe)
 	inv.Owner = "mise"
 	inv.Expected = filepath.Join(l.paths.Home, ".local/bin", exe)
 	hold := func(reason string) Item { return conflictItem(it, l.paths, exe, reason, inv) }

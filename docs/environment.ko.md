@@ -106,6 +106,9 @@ mise lock --dry-run --bump -p macos-arm64 node
 생성된 `mise.lock`을 검토하고 설정 파일과 함께 커밋한다.
 [툴셋(toolset)](environment-format.ko.md)마다 별도 잠금 파일을 둔다. 특정 프로젝트에서만 쓰는 의존성은 그 프로젝트에서 관리한다.
 
+[npm 명령](environment-format.ko.md#npm-명령)은 잠금 명령에 `npm:NAME`을 그대로 지정하고
+`.mise/locks/` 아래에 생성되는 파일도 함께 검토한다.
+
 ### 로컬 저장소 연결하기
 
 ```sh

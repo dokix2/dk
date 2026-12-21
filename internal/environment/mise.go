@@ -22,6 +22,7 @@ import (
 type unit struct {
 	kind, key   string
 	pin         string
+	npmDigest   string
 	invalidLock bool
 	client      mise.Client
 }
@@ -51,14 +52,18 @@ func (l *local) unit(kind, key string) (unit, error) {
 			return u, err
 		}
 		if err == nil {
-			pin, projected, err := mise.NarrowLock(lock, key, l.cfg.Mise.Tools[key], backend)
-			if err != nil || !matchVersion(pin, l.cfg.Mise.Tools[key]) {
+			pin, err := mise.NarrowLock(lock, key, l.cfg.Mise.Tools[key], backend)
+			if err != nil || !matchVersion(pin.Version, l.cfg.Mise.Tools[key]) {
 				u.invalidLock = true
 				return u, nil
 			}
-			u.pin = pin
-			cfg["tools"] = map[string]string{key: pin}
-			if err = os.WriteFile(filepath.Join(dir, "mise.lock"), projected, 0600); err != nil {
+			u.pin, u.npmDigest = pin.Version, pin.NPMDigest
+			if u.npmDigest != "" && pin.StageNPM(base, dir, key) != nil {
+				u.invalidLock = true
+				return u, nil
+			}
+			cfg["tools"] = map[string]string{key: pin.Version}
+			if err = os.WriteFile(filepath.Join(dir, "mise.lock"), pin.Data, 0600); err != nil {
 				return u, err
 			}
 			u.client.Locked = true
@@ -100,6 +105,12 @@ func (l *local) tool(ctx context.Context, name string, u unit) Item {
 		want = u.pin
 	}
 	it := Item{ID: "tool:" + name, Desired: want, State: "ready", Action: "noop", Via: "mise"}
+	if strings.HasPrefix(name, "npm:") {
+		it.Requires = []string{"tool:node"}
+		if l.tools != nil && l.tools["node"].State != "ready" && l.tools["node"].State != "pending" {
+			return blocked(it, "dependency_unavailable")
+		}
+	}
 	if u.invalidLock {
 		return blocked(it, "lock_mismatch")
 	}
@@ -128,6 +139,9 @@ func (l *local) tool(ctx context.Context, name string, u unit) Item {
 	}
 	if l.miseProblem != "" {
 		return blocked(it, l.miseProblem)
+	}
+	if u.npmDigest != "" && u.client.CheckNPMGraph(ctx) != nil {
+		return blocked(it, "lock_mismatch")
 	}
 	if name == "rust" {
 		return l.rustTool(ctx, u, it)
@@ -317,12 +331,15 @@ func withTool(ctx context.Context, p config.Paths, name string, run func(string,
 	if err != nil {
 		return 1, err
 	}
-	var exe, version string
+	var resolve func(string) (string, string, error)
 	requested := name
-	// Only the language's verified, required companions can be invoked
-	// through their owner's selection. Never search PATH for a subcommand.
-	owner := func(declared bool) string {
+	// Resolve the public command to its declared owner. Never search PATH
+	// for an undeclared tool or expose arbitrary commands from its bin dir.
+	owner := func(declared, npm bool) string {
 		if !declared {
+			if npm {
+				return "npm:" + requested
+			}
 			switch requested {
 			case "cargo", "rustc":
 				return "rust"
@@ -335,7 +352,7 @@ func withTool(ctx context.Context, p config.Paths, name string, run func(string,
 	// A cached remote source may already point at a newer revision after
 	// a failed setup. The last committed selections still own the tools.
 	if sameSource(selected.Binding, b) {
-		name = owner(selected.Tools[requested].Version != "")
+		name = owner(selected.Tools[requested].Version != "", selected.Tools["npm:"+requested].Version != "")
 		t, ok := selected.Tools[name]
 		if !ok {
 			return 1, errors.New("tool is not selected; review dk plan")
@@ -345,10 +362,10 @@ func withTool(ctx context.Context, p config.Paths, name string, run func(string,
 				return 1, err
 			}
 		}
-		exe, err = l.selectedPath(ctx, name, t)
-		version = t.Version
-		if err != nil {
-			return 1, err
+		resolve = func(key string) (string, string, error) {
+			t := selected.Tools[key]
+			path, err := l.selectedPath(ctx, key, t)
+			return path, t.Version, err
 		}
 	} else {
 		s, err := OpenSnapshot(ctx, p, b, "")
@@ -360,35 +377,48 @@ func withTool(ctx context.Context, p config.Paths, name string, run func(string,
 		if err != nil {
 			return 1, err
 		}
-		name = owner(c.Mise.Tools[requested] != "")
+		name = owner(c.Mise.Tools[requested] != "" || c.Native[requested] != "", c.Mise.Tools["npm:"+requested] != "")
 		l.snap = s
 		l.cfg = c
-		var item Item
-		if c.Native[name] != "" {
-			item = l.nativeTool(ctx, name)
-		} else {
+		if c.Native[name] == "" {
 			if _, ok := c.Mise.Tools[name]; !ok {
 				return 1, errors.New("tool is not declared in [tools] or [native]")
 			}
 			if err := requireMise(); err != nil {
 				return 1, err
 			}
-			u, err := l.unit("tools", name)
-			if err != nil {
-				return 1, err
+		}
+		resolve = func(key string) (string, string, error) {
+			var item Item
+			if c.Native[key] != "" {
+				item = l.nativeTool(ctx, key)
+			} else {
+				u, err := l.unit("tools", key)
+				if err != nil {
+					return "", "", err
+				}
+				item = l.tool(ctx, key, u)
 			}
-			item = l.tool(ctx, name, u)
+			if item.State != "ready" {
+				return "", "", errors.New("tool is not ready; review dk plan")
+			}
+			return item.Path, item.Version, nil
 		}
-		if item.State != "ready" {
-			return 1, errors.New("tool is not ready; review dk plan")
-		}
-		exe = item.Path
-		version = item.Version
 	}
-	if requested != name {
-		exe = filepath.Join(filepath.Dir(exe), requested)
+	exe, version, err := resolve(name)
+	if err != nil {
+		return 1, err
 	}
 	path := filepath.Dir(exe)
+	if strings.HasPrefix(name, "npm:") {
+		node, _, err := resolve("node")
+		if err != nil {
+			return 1, err
+		}
+		path = filepath.Dir(node) + ":" + path
+	} else if requested != name {
+		exe = filepath.Join(path, requested)
+	}
 	if inherited := os.Getenv("PATH"); inherited != "" {
 		path += ":" + inherited
 	}

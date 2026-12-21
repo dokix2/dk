@@ -24,7 +24,8 @@ specifiers = ["24"]
 checksum = "sha256:abc"
 url = "https://example.invalid/file"
 `
-	v, b, err := NarrowLock([]byte(lock), "node", "24", "")
+	lockData, err := NarrowLock([]byte(lock), "node", "24", "")
+	v, b := lockData.Version, lockData.Data
 	if err != nil || v != "24.7.1" {
 		t.Fatalf("pin %s %v", v, err)
 	}
@@ -35,11 +36,11 @@ url = "https://example.invalid/file"
 	if !strings.Contains(string(b), "sha256:abc") || !strings.Contains(string(b), "https://example.invalid/file") {
 		t.Fatal("lost checksum data")
 	}
-	if _, _, err = NarrowLock(b, "node", v, ""); err != nil {
+	if _, err = NarrowLock(b, "node", v, ""); err != nil {
 		t.Fatal("exact version did not resolve", err)
 	}
 	for _, s := range []string{"", "bad", "lockfile_version=8", strings.Replace(lock, "node", "go", 1), strings.Replace(lock, "24.7.1", "bad", 1), lock + "\n[[tools.node]]\nversion='24.7.2'\nspecifiers=['24']", lock + "\n[[tools.node]]\nversion='25.0.0'\nspecifiers=['24.7.1']"} {
-		if _, _, err := NarrowLock([]byte(s), "node", "24", ""); err == nil {
+		if _, err := NarrowLock([]byte(s), "node", "24", ""); err == nil {
 			t.Errorf("accepted lock %q", s)
 		}
 	}
@@ -56,14 +57,15 @@ specifiers = ["2.54"]
 [tools.git."platforms.macos-arm64"]
 conda_deps = ["libfoo"]
 `
-	v, b, err := NarrowLock([]byte(lock), "git", "2.54", "conda:git")
+	lockData, err := NarrowLock([]byte(lock), "git", "2.54", "conda:git")
+	v, b := lockData.Version, lockData.Data
 	if err != nil || v != "2.54.0" || !strings.Contains(string(b), "sha256:123") || !strings.Contains(string(b), "conda_deps") {
 		t.Fatal(v, string(b), err)
 	}
-	if _, _, err = NarrowLock(b, "git", v, "conda:git"); err != nil {
+	if _, err = NarrowLock(b, "git", v, "conda:git"); err != nil {
 		t.Fatal(err)
 	}
-	if _, _, err = NarrowLock(b, "git", v, "another:git"); err == nil {
+	if _, err = NarrowLock(b, "git", v, "another:git"); err == nil {
 		t.Fatal("accepted a conflicting backend")
 	}
 }

@@ -17,6 +17,7 @@ func pinGo(f *fixture, v string) {
 func goEnvironment(t *testing.T) *fixture {
 	t.Helper()
 	f := newFixture(t)
+	f.isolateSystemTools()
 	f.file("mise.toml", "[tools]\ngo='1.26'\n")
 	pinGo(f, "1.26.11")
 	f.bind()

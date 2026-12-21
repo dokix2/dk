@@ -118,6 +118,10 @@ the command without `--dry-run`, inspect `mise.lock` and commit it with the
 declaration. Each [toolset](environment-format.md) owns its lock. Keep
 project-specific dependencies in their project.
 
+For [npm commands](environment-format.md#npm-commands), use the full
+`npm:NAME` in the lock command and include the generated files under
+`.mise/locks/` in your review.
+
 ### Bind a local checkout
 
 ```sh

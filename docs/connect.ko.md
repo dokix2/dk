@@ -92,7 +92,7 @@ RPC 메서드 `env.init`과 `env.bind`는 먼저 변경 계획을 보여 준다.
 | `setup --core` 또는 `setup --from` | `setup.plan` | read | 기본 도구 또는 원본을 선택한다. [설정 적용 범위](#설정-적용-범위)를 참고한다. |
 | `setup --yes --plan-id ID` | `setup.apply` | apply | 검토한 설정 매개변수를 사용한다. |
 | `status` | `env.status` | read | 환경의 대상과 범위를 지정한다. |
-| `plan` | `env.plan` | read | 지정한 대상과 범위의 변경을 검토한다. |
+| `plan` | `env.plan` | read | 지정한 대상과 범위의 변경을 검토한다. `tool:npm:NAME`을 고르면 `tool:node`도 포함된다. |
 | `setup --yes --plan-id` | `env.apply` | apply | 검토한 대상과 범위를 사용한다. |
 | `marketplace list` | `marketplace.list` | read | 저장한 카탈로그를 나열한다. |
 | `marketplace add` | `marketplace.add` | review | `alias`, `source` |

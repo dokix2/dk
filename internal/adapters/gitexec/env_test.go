@@ -28,13 +28,15 @@ func TestHelperOnNewMachineWithoutShellActivation(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Setenv("HOME", home)
-	t.Setenv("PATH", "/usr/bin:/bin")
+	// The runner may already supply gh in /usr/bin.
+	path := t.TempDir()
+	t.Setenv("PATH", path)
 	for _, tc := range []struct{ origin, want string }{
-		{"github:example/env", "PATH=/usr/bin:/bin:" + bin},
-		{"git@example.invalid:group/env", "PATH=/usr/bin:/bin"},
+		{"github:example/env", "PATH=" + path + ":" + bin},
+		{"git@example.invalid:group/env", "PATH=" + path},
 	} {
 		env, err := Environment(t.Context(), home, tc.origin)
-		if err != nil || !slices.Contains(env, tc.want) || os.Getenv("PATH") != "/usr/bin:/bin" {
+		if err != nil || !slices.Contains(env, tc.want) || os.Getenv("PATH") != path {
 			t.Fatal("incorrect helper search path", err)
 		}
 	}

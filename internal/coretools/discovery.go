@@ -31,7 +31,7 @@ func (l Layout) origin(home, name, p string) string {
 	if err != nil {
 		return "unresolved"
 	}
-	if strings.Contains(p, "/mise/installs/") {
+	if strings.Contains(p, "/mise/installs/") || strings.Contains(real, "/mise/installs/npm-") {
 		return "mise"
 	}
 	for _, prefix := range []string{l.Brew, l.AlternateBrew} {
@@ -325,6 +325,7 @@ func (l Layout) discover(home, data, name string, jsBins bool) Inventory {
 		versions(filepath.Join(root, "installs", name), ".mise-bins", "bin", "")
 		if jsBins {
 			versions(filepath.Join(root, "installs", "node"), "bin")
+			versions(filepath.Join(root, "installs", "npm-"+name), "node_modules/.bin", "bin")
 		}
 		if name == "python3" || name == "pip" || name == "pip3" {
 			versions(filepath.Join(root, "installs", "python"), ".mise-bins", "bin", "")

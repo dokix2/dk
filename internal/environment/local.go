@@ -367,7 +367,7 @@ func (l *local) applyItem(ctx context.Context, it Item, j journal) Item {
 	}
 	before := l.fingerprints[it.ID]
 	check := l.inspectUnit(ctx, u)
-	if check.Conflict != nil {
+	if check.Conflict != nil || check.Reason == "dependency_unavailable" {
 		return check
 	}
 	if it.Action == "record" {

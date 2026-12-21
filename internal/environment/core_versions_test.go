@@ -45,6 +45,7 @@ func (v *versionFixture) Upgrade(_ context.Context, name, current string, r core
 func managerFixture(t *testing.T) (*fixture, *versionFixture, CoreManager) {
 	t.Helper()
 	f := newFixture(t)
+	f.isolateSystemTools()
 	v := &versionFixture{t: t, bin: f.bin, latest: map[string]string{"git": "2.50.0", "gh": "2.108.0", "mise": mise.Version, "brew": "7.0.0"}}
 	coretools.Native.OS = "darwin"
 	for name, version := range map[string]string{"gh": "2.100.0", "brew": "7.0.0"} {
