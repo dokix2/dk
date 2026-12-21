@@ -17,6 +17,7 @@ const npmFixtureID = "tool:npm:samplecli"
 func npmFixture(t *testing.T) *fixture {
 	t.Helper()
 	f := newFixture(t)
+	f.isolateSystemTools()
 	write(t, filepath.Join(f.p.Home, "log"), "", 0600)
 	for _, k := range []string{"NPM_CONFIG_PREFIX", "npm_config_prefix", "PNPM_HOME"} {
 		t.Setenv(k, "")

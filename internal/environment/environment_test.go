@@ -73,6 +73,26 @@ func newFixture(t *testing.T) *fixture {
 	}
 	return f
 }
+
+// Keep host copies of gh, go and other managed tools out of both PATH and
+// fallback discovery. Only expose utilities used by the fixture scripts.
+func (f *fixture) isolateSystemTools() {
+	f.t.Helper()
+	dir := f.t.TempDir()
+	for _, cmd := range []string{"git", "sh", "awk", "tr", "ln", "rm", "mkdir", "chmod", "cp", "grep", "cat", "dirname"} {
+		path, err := exec.LookPath(cmd)
+		if err != nil {
+			f.t.Fatal(err)
+		}
+		if err := os.Symlink(path, filepath.Join(dir, cmd)); err != nil {
+			f.t.Fatal(err)
+		}
+	}
+	coretools.Native.System = dir
+	coretools.Native.AlternateSystem = f.t.TempDir()
+	f.t.Setenv("PATH", f.bin+":"+filepath.Join(f.p.Home, ".local/bin")+":"+dir)
+}
+
 func (f *fixture) git(args ...string) string {
 	f.t.Helper()
 	args = append([]string{"-c", "user.email=test@example.invalid", "-c", "user.name=test", "-c", "core.hooksPath=/dev/null", "-c", "commit.gpgSign=false"}, args...)
