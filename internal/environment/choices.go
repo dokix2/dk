@@ -177,6 +177,12 @@ func (l *local) restrictTools(needed map[string]bool) {
 			needed[key] = true
 		}
 	}
+	for key := range needed {
+		if strings.HasPrefix(key, "npm:") {
+			needed["node"] = true
+			break
+		}
+	}
 	keep := func(tools map[string]string) map[string]string {
 		tools = maps.Clone(tools)
 		maps.DeleteFunc(tools, func(k, v string) bool { return !needed[k] })
@@ -234,6 +240,12 @@ func matchesResources(want map[string]bool, r Report) bool {
 	for len(queue) > 0 {
 		id := queue[0]
 		queue = queue[1:]
+		if strings.HasPrefix(id, "tool:npm:") {
+			if !slices.Equal(items[id].Requires, []string{"tool:node"}) {
+				return false
+			}
+			want["tool:node"] = true
+		}
 		name, ok := strings.CutPrefix(id, "feature:")
 		if !ok {
 			continue

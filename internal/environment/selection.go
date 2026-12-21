@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/dokix2/dk/internal/adapters/mise"
 	"github.com/dokix2/dk/internal/adapters/native"
 	"github.com/dokix2/dk/internal/config"
 	"github.com/dokix2/dk/internal/coretools"
@@ -19,9 +20,10 @@ import (
 // A remote setup can run from a commit that is absent in this machine's
 // checkout. Preserve the exact selected versions independently of HEAD.
 type selectedTool struct {
-	Version string `json:"version"`
-	Path    string `json:"path"`
-	Backend string `json:"backend,omitempty"`
+	Version   string `json:"version"`
+	Path      string `json:"path"`
+	Backend   string `json:"backend,omitempty"`
+	NPMDigest string `json:"npm_digest,omitempty"`
 }
 type selection struct {
 	Binding  Binding                 `json:"binding"`
@@ -54,6 +56,14 @@ func readSelection(p config.Paths) (selection, error) {
 		return s, invalid
 	}
 	for name, t := range s.Tools {
+		if strings.HasPrefix(name, "npm:") {
+			digest, ok := strings.CutPrefix(t.NPMDigest, "sha256:")
+			if s.Tools["node"].Version == "" || t.NPMDigest != "" && (!ok || !validSHA256(digest)) {
+				return s, invalid
+			}
+		} else if t.NPMDigest != "" {
+			return s, invalid
+		}
 		if t.Backend == "native" {
 			if !native.Known(name) || t.Version != "latest" || t.Path != filepath.Join(p.Home, ".local/bin", name) {
 				return s, invalid
@@ -90,7 +100,10 @@ func (l *local) toolSelection() (selection, bool) {
 		if t.State != "ready" || t.Via != "mise" {
 			return s, false
 		}
-		s.Tools[name] = selectedTool{Version: t.Version, Path: t.Path, Backend: l.cfg.Mise.ToolAlias[name]}
+		s.Tools[name] = selectedTool{
+			Version: t.Version, Path: t.Path, Backend: l.cfg.Mise.ToolAlias[name],
+			NPMDigest: l.units["tool:"+name].npmDigest,
+		}
 	}
 	s.Digest = s.digest()
 	return s, true
@@ -167,6 +180,13 @@ func (l *local) selectedPath(ctx context.Context, name string, selected selected
 	u, err := l.unit("tools", name)
 	if err != nil {
 		return "", err
+	}
+	if selected.NPMDigest != "" {
+		pin := mise.Projection{Version: selected.Version, NPMDigest: selected.NPMDigest}
+		if u.client.WriteNPMIdentities(map[string]mise.Projection{name: pin}) != nil {
+			return "", unavailable
+		}
+		u.client.Locked = true
 	}
 	t := l.tool(ctx, name, u)
 	if t.Version != selected.Version || t.Path != selected.Path {

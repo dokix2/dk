@@ -106,7 +106,7 @@ to avoid an immediate write.
 | `setup --core` or `setup --from` | `setup.plan` | read | Choose core tools or a source. See [setup scopes](#setup-scopes). |
 | `setup --yes --plan-id ID` | `setup.apply` | apply | Use the reviewed setup parameters. |
 | `status` | `env.status` | read | Supply environment targets and scope. |
-| `plan` | `env.plan` | read | Review changes for the supplied targets and scope. |
+| `plan` | `env.plan` | read | Review changes for the supplied targets and scope. Selecting `tool:npm:NAME` includes `tool:node`. |
 | `setup --yes --plan-id` | `env.apply` | apply | Use the reviewed targets and scope. |
 | `marketplace list` | `marketplace.list` | read | List saved catalogs. |
 | `marketplace add` | `marketplace.add` | review | `alias`, `source` |

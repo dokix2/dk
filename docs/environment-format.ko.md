@@ -112,6 +112,28 @@ dk의 상태 파일과 실행 파일, 원본 저장소 경로를 피한다. `dot
 심볼릭 링크와 템플릿 표현식은 사용하지 않는다. 교체 전에 dk가 이전 파일과 관리 기록을 대조한다.
 `local_edit_or_unmanaged`가 나오면 로컬 변경을 보존하고 원본과 조정한 뒤 다시 시도한다.
 
+## npm 명령
+
+스코프가 없고 패키지 이름과 실행 명령이 같으면 Node와 함께
+[mise의 npm 백엔드](https://mise.jdx.dev/dev-tools/backends/npm)를 지정한다.
+아래는 가상의 패키지를 사용한 예다.
+
+```toml
+[tools]
+node = "22"
+"npm:samplecli" = "1"
+```
+
+이름은 영문 소문자로 시작하고 영문 소문자, 숫자, 하이픈, 밑줄만 쓴다.
+패키지가 지원하는 Node 버전을 지정한다. `dk plan --select tool:npm:samplecli`를
+실행하면 Node도 계획에 포함된다. 적용 후 셸에서는 `samplecli`로 실행하고,
+선택한 Node를 쓰려면 `dk env exec samplecli`로 실행한다.
+dk는 패키지와 이름이 같은 명령만 연결한다. mise가 설치하므로 npm을 따로 설치할 필요가 없다.
+
+잠금 파일을 쓴다면 해당 툴셋의 `mise.lock`과 함께
+`.mise/locks/npm-samplecli/VERSION/`에 생성된 `package.json`과 `aube-lock.yaml`을
+커밋한다. 의존성 파일이 빠지거나 내용이 일치하지 않으면 해당 도구 설치가 차단된다.
+
 ## 선택 패키지
 
 `[optional]`에 항목마다 이름을 붙인다. 예를 들어 `jq = { package = "brew:jq" }`를

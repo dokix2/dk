@@ -119,6 +119,29 @@ dk compares the previous file and ownership stamp before replacing it.
 For `local_edit_or_unmanaged`, save the local changes and reconcile them
 with the source before trying again.
 
+## npm commands
+
+For an unscoped package that publishes a command of the same name, declare
+the Node runtime and use the [mise npm backend](https://mise.jdx.dev/dev-tools/backends/npm).
+This example uses a fictional package.
+
+```toml
+[tools]
+node = "22"
+"npm:samplecli" = "1"
+```
+
+Use a lowercase name starting with a letter, followed by letters, digits,
+hyphens or underscores. Choose a Node version supported by the package.
+`dk plan --select tool:npm:samplecli` includes Node automatically. After setup,
+run `samplecli` in the shell or `dk env exec samplecli` to use the selected Node.
+dk only links the matching command. mise installs the package without a
+separate global npm installation.
+
+With a lockfile, commit the generated `package.json` and `aube-lock.yaml`
+under `.mise/locks/npm-samplecli/VERSION/` alongside the toolset's `mise.lock`.
+A missing or inconsistent dependency graph blocks setup for that tool.
+
 ## Optional packages
 
 Use a named entry under `[optional]`. For example, `jq = { package = "brew:jq" }`

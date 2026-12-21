@@ -5,6 +5,8 @@ host = "workstation"
 
 [tools]
 node = "22"
+# Replace this fictional example with a package that ships a same-name command.
+# "npm:samplecli" = "1"
 
 # To add a second machine, use an SSH alias you already trust.
 # [bootstrap.remote.hosts.laptop]

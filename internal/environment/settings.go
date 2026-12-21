@@ -326,7 +326,7 @@ func safeRelative(path string) bool {
 }
 
 var packageID = regexp.MustCompile(`^(brew|brew-cask|apt|dnf):[a-zA-Z0-9][a-zA-Z0-9+_.@/-]*$`)
-var toolID = regexp.MustCompile(`^([a-z][a-z0-9_-]*|(?:github|aqua):[a-zA-Z0-9_.-]+/[a-zA-Z0-9_.-]+)$`)
+var toolID = regexp.MustCompile(`^((?:npm:)?[a-z][a-z0-9_-]*|(?:github|aqua):[a-zA-Z0-9_.-]+/[a-zA-Z0-9_.-]+)$`)
 
 // Keep the executable name used by feature requirements and env exec.
 // Only plain same-name conda packages are supported as backend aliases.
@@ -358,6 +358,9 @@ func executableName(name string) string {
 	return name
 }
 func toolCommand(key string) string {
+	if cmd, ok := strings.CutPrefix(key, "npm:"); ok {
+		return cmd
+	}
 	switch strings.ToLower(key) {
 	case "aqua:cli/cli", "github:cli/cli":
 		return "gh"
@@ -417,6 +420,9 @@ func validateMise(s *Snapshot, c *MiseConfig) error {
 	commands := map[string]bool{}
 	for name, v := range c.Tools {
 		cmd := toolCommand(name)
+		if strings.HasPrefix(name, "npm:") && c.Tools["node"] == "" {
+			return errors.New("declare node in [tools] for npm commands")
+		}
 		if reserved(cmd) {
 			return fmt.Errorf("%s is a core command. Use dk setup and [core.versions] instead of a second installation", cmd)
 		}

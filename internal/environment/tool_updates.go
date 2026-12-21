@@ -65,6 +65,9 @@ func OutdatedTools(ctx context.Context, p config.Paths, filter string) ([]ToolUp
 	if filter != "" && cfg.Native[filter] != "" {
 		return nil, errors.New("this native CLI manages its own updates. Use dk status to inspect the installed version")
 	}
+	if filter != "" && cfg.Mise.Tools[filter] == "" && cfg.Mise.Tools["npm:"+filter] != "" {
+		filter = "npm:" + filter
+	}
 	if filter != "" && cfg.Mise.Tools[filter] == "" {
 		return nil, errors.New("tool is not declared in this environment")
 	}
@@ -90,6 +93,7 @@ func OutdatedTools(ctx context.Context, p config.Paths, filter string) ([]ToolUp
 		return nil, err
 	}
 	requests, locks := map[string]string{}, map[string]string{}
+	npm := map[string]mise.Projection{}
 	for name, want := range cfg.Mise.Tools {
 		if filter != "" && name != filter {
 			continue
@@ -100,13 +104,21 @@ func OutdatedTools(ctx context.Context, p config.Paths, filter string) ([]ToolUp
 			projection.ToolAlias[name] = backend
 		}
 		if lock != nil {
-			pin, _, e := mise.NarrowLock(lock, name, want, backend)
-			if e != nil || !matchVersion(pin, want) {
+			pin, e := mise.NarrowLock(lock, name, want, backend)
+			if e != nil || !matchVersion(pin.Version, want) {
 				return nil, errors.New("lock mismatch, review mise.lock")
 			}
-			locks[name], want = pin, pin
+			locks[name], want = pin.Version, pin.Version
+			if pin.NPMDigest != "" {
+				npm[name] = mise.Projection{Version: pin.Version, NPMDigest: pin.NPMDigest}
+			}
 		}
 		projection.Tools[name] = want
+	}
+	if len(npm) != 0 {
+		if err = client.WriteNPMIdentities(npm); err != nil {
+			return nil, err
+		}
 	}
 	data, err := toml.Marshal(projection)
 	if err != nil {
