@@ -10,9 +10,11 @@ import (
 	"github.com/dokix2/dk/internal/adapters/githubcli"
 	"github.com/dokix2/dk/internal/adapters/inventory"
 	"github.com/dokix2/dk/internal/adapters/scheduler"
+	"github.com/dokix2/dk/internal/adapters/services"
 	"github.com/dokix2/dk/internal/config"
 	"github.com/dokix2/dk/internal/environment"
 	"github.com/dokix2/dk/internal/schedule"
+	"github.com/dokix2/dk/internal/service"
 )
 
 // Set by the release build. Development builds require an explicit source.
@@ -31,6 +33,7 @@ type Runtime struct {
 	Resources environment.ResourceService
 	Commands  environment.CommandService
 	Schedules schedule.Service
+	Services  service.Manager
 }
 
 // Headless never passes the protocol's input or output to a child process.
@@ -57,6 +60,7 @@ func Terminal(p config.Paths, version string, in io.Reader, log io.Writer) Runti
 		Catalog:   environment.NewCatalog(p),
 		Resources: environment.ResourceService{Paths: p, Version: version},
 		Schedules: schedule.Service{Catalog: environment.ScheduleCatalog{Paths: p}, Native: schedulerAdapter, Store: environment.ScheduleStore{Paths: p}, Executor: commands, Backend: schedulerAdapter},
+		Services:  service.Manager{Store: environment.ServiceStore{Paths: p}, Backend: services.New(p)},
 		Commands:  commands,
 	}
 }

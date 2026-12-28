@@ -22,6 +22,7 @@ AI가 수행할 작업은 [설정 절차](agent-setup.ko.md)에서 미리 볼 �
 | 플러그인 설치와 업데이트 | [플러그인 마켓](marketplaces.ko.md) | [로컬 프로그램](../examples/marketplace/README.ko.md) |
 | AI 스킬 선택과 공유 | [에이전트 콘텐츠 연결](agent.ko.md) | [콘텐츠 마켓](https://github.com/dokix2/dk-plugins/blob/main/examples/agent-market/README.ko.md) |
 | 작업을 정기적으로 실행 | [예약](schedule.ko.md) | [등록과 복구](schedule-lifecycle.ko.md) |
+| 상시 프로그램 관리 | [서비스](service.ko.md) | [로그인과 수동 중지](service.ko.md#자동-시작과-수동-중지) |
 
 ## 플러그인과 클라이언트 만들기
 

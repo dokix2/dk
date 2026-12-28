@@ -36,6 +36,8 @@ const environmentHelp = `Manage development environments and standalone commands
   dk core help
   dk schedule list | show ID_OR_LABEL_OR_FILE [--live] [--json]
   dk schedule edit | enable | disable JOB_ID [OPTIONS]
+  dk service add | list | status | logs | discover | import  (see dk service help)
+  dk service enable | disable | start | stop | restart | remove NAME
   dk inspect [--json]
   dk inspect bootstrap [--ssh NAME ...] [--check-github] [--json]
   dk inspect node [--ssh NAME ...] [--json]
@@ -114,6 +116,9 @@ func environmentCommand(ctx context.Context, args []string, in io.Reader, out, e
 	}
 	if cmd == "schedule" {
 		return scheduleCommand(ctx, runtime.Schedules, args, out)
+	}
+	if cmd == "service" {
+		return serviceCommand(ctx, runtime.Services, args, out)
 	}
 	if cmd == "core" {
 		return coreCommand(ctx, runtime, args, out, errOut)

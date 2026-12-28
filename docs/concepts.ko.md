@@ -40,6 +40,7 @@ JSON의 `plan_id`를 넣는다.
 | --- | --- | --- |
 | `setup`, `marketplace add`, `plugin install`, `machine add`, `core install-self` | `--yes` 없이 실행한다. 연결된 환경에서는 `dk plan`을 쓰면 된다. `setup`에 `--json`을 붙이면 대화형 메뉴가 뜨지 않는다. | `--yes --plan-id ID`를 권장한다. `--yes`만 쓰면 이전 계획과 비교하지 않고 지금 요청한 작업을 승인한다. |
 | `schedule edit`, `schedule enable`, `schedule disable`, `core update-self`, `core uninstall-self`, 관리 중인 콘텐츠 변경과 승인이 필요한 `plugin call` 작업 | 승인 옵션을 모두 빼고 실행한다. | **`--yes --plan-id ID` 두 옵션을 함께** 붙여 다시 실행한다. |
+| [서비스를 변경하는 명령](service.ko.md) | 승인 옵션을 모두 빼고 실행한다. | **`--yes --plan-id ID` 두 옵션을 함께** 붙여 다시 실행한다. `service add`에서는 두 옵션 모두 `--` 앞에 둔다. |
 | `env init`, `env bind` | **`--preview`를 붙인다.** 생략하면 바로 기록한다. | `--preview`를 빼고 `--plan-id ID`를 붙이면 기록 전에 계획을 대조한다. |
 
 같은 컴퓨터에서 발급한 계획 ID를 쓰고 나머지 옵션도 그대로 둔다.

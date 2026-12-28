@@ -18,6 +18,7 @@ checks for each case.
 | Add machine selection or remote work | [Machine scopes](machines.md), [SSH](../internal/adapters/remote) | Local versus managed targets, authorization per host and partial results |
 | Alter resource ownership | [Manager operations](resource-managers.md) | Recovery after interruption and exact fragment checks |
 | Change recurring jobs | [Lifecycle](schedule-lifecycle.md) | [OS adapter](../internal/adapters/scheduler) and approval invalidation |
+| Manage a supervised program | [Services](service.md) and [approval](../internal/service) | [OS registration](../internal/adapters/services), explicit stops and original files |
 
 ## Interface changes
 

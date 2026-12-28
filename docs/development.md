@@ -67,6 +67,7 @@ Use the [installer fixtures](#build-release-files) for release URLs.
 | Programs and dependencies | `go test ./internal/marketplace ./internal/features ./internal/dependencies` |
 | Managed content | [Integration checklist](plugin-integration.md) and `go test ./internal/resources` |
 | Schedules | `go test ./internal/schedule ./internal/adapters/scheduler` |
+| User services | `go test ./internal/service ./internal/adapters/services` |
 | SSH | `go test ./internal/adapters/remote ./internal/sshhost` |
 
 Use temporary repositories, loopback fixtures and stand-in processes.

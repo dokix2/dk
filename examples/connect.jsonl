@@ -4,3 +4,4 @@
 {"jsonrpc":"2.0","id":4,"method":"marketplace.list"}
 {"jsonrpc":"2.0","id":5,"method":"plugin.list"}
 {"jsonrpc":"2.0","id":6,"method":"schedule.list"}
+{"jsonrpc":"2.0","id":7,"method":"service.list"}

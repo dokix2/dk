@@ -121,6 +121,18 @@ to avoid an immediate write.
 | `schedule disable ID` | `schedule.disable` | review | `name`. Revoke approval and remove verified registrations. |
 | `schedule list` | `schedule.list` | read | `live?`. Include OS observations when requested. |
 | `schedule show NAME` | `schedule.show` | read | `name`, `live?`. Accepts a job ID, label or filename. |
+| `service list` | `service.list` | read | List managed services and live states. |
+| `service status NAME` | `service.status` | read | `name`. Include the command and last exit. |
+| `service logs NAME` | `service.logs` | read | `name`, `lines?`. Read the tail of each log. |
+| `service discover` | `service.discover` | read | List user LaunchAgents on macOS. |
+| `service add NAME --cwd /DIR -- /PROGRAM [ARGS...]` | `service.add` | review | `name`, `cwd`, `argv[]`, `restart?`. Save stopped with login startup off. |
+| `service import LABEL --name NAME` | `service.import` | review | `label`, `name`. Adopt one LaunchAgent in place. |
+| `service enable NAME` | `service.enable` | review | `name`. Start at login. |
+| `service disable NAME` | `service.disable` | review | `name`. Clear login startup. |
+| `service start NAME` | `service.start` | review | `name`. Start in this session. |
+| `service stop NAME` | `service.stop` | review | `name`. Stop supervision for this session. |
+| `service restart NAME` | `service.restart` | review | `name`. Restart or start now. |
+| `service remove NAME` | `service.remove` | review | `name`. Unregister a stopped service. Preserve imported files. |
 | `plugin list` | `plugin.list` | read | List installed plugins with origins. |
 | `plugin call ID ACTION` | `plugin.call` | review | `name`, `action`, `input?`. Read actions return directly. |
 | `plugin why` | `plugin.why` | read | `name`. Return use paths and version constraints. |
@@ -200,6 +212,8 @@ check `error.data`.
 | `machine_conflict`, `machine_store` | Resolve duplicate SSH destinations or repair the existing inventory. Preserve the original file. |
 | `plan_changed`, `busy`, `canceled` | Read current state and request a new plan when ready. |
 | `plugin_call_denied`, `command_unsupported`, `command_contract`, `command_failed` | Check caller, installed capabilities, response shape and process exit code. |
+| `service_missing`, `service_unsupported` | Check the [service](service.md) name, platform and original plist format. |
+| `service_registration`, `service_state`, `service_logs` | Preserve the registry and original files. Check the login session, ownership and log paths. |
 | `schedule_missing`, `schedule_ambiguous` | List jobs and choose the exact job ID. |
 | `schedule_registration`, `schedule_state`, `schedule_host`, `schedule_in_use` | Check the [scheduler](schedule.md), host identity and existing grants. Preserve ownership records. |
 | `resource_state`, `resource_contract` | Check the installed manager and its ownership records. Keep locally edited files. |
