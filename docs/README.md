@@ -25,6 +25,7 @@ in a temporary home.
 | Install and update plugins | [Marketplaces](marketplaces.md) | [Local programs](../examples/marketplace) |
 | Share selected AI skills | [Agent walkthrough](agent.md) | [Content market](https://github.com/dokix2/dk-plugins/tree/main/examples/agent-market) |
 | Run recurring actions | [Schedules](schedule.md) | [Registration and recovery](schedule-lifecycle.md) |
+| Supervise a foreground program | [Services](service.md) | [Login and stop behavior](service.md#login-and-current-session) |
 
 ## Build an integration
 

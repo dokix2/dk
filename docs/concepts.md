@@ -43,6 +43,7 @@ try `env init` or `env bind`, request a preview first.
 | --- | --- | --- |
 | `setup`, `marketplace add`, `plugin install`, `machine add`, `core install-self` | Run without `--yes`. Use `dk plan` for an existing environment or `--json` on setup to avoid an interactive menu. | Prefer `--yes --plan-id ID`. These commands also accept `--yes` alone, which authorizes the current operation without checking a previous plan ID. |
 | `schedule edit`, `schedule enable`, `schedule disable`, `core update-self`, `core uninstall-self`, managed content changes and reviewable `plugin call` actions | Run without either approval flag. | Repeat with **both** `--yes --plan-id ID`. |
+| [Commands that change a service](service.md) | Run without either approval flag. | Repeat with **both** `--yes --plan-id ID`. For `service add`, put both flags before `--`. |
 | `env init`, `env bind` | Add **`--preview`**. These commands write by default. | Replace `--preview` with `--plan-id ID` to check the plan before writing. |
 
 Use the ID from the same computer and keep the original options. For

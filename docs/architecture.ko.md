@@ -15,7 +15,7 @@ AI 도구, 마켓, 계정이나 컴퓨터 목록이 없어도 본체를 쓸 수 
 | 계층 | 역할 | 주요 코드 |
 | --- | --- | --- |
 | 인터페이스 | 인수 해석, 요청 형식 검증, 작업 선택과 결과 출력 | [진입점](../cmd/dk/main.go), [CLI](../internal/cli), [전송](../internal/rpc), [RPC 메서드](../internal/rpcapi) |
-| 본체 | 원하는 상태와 관찰한 상태를 비교하고 관리 주체, 의존성, 버전, 승인 범위와 실행 순서를 정한다. | [환경](../internal/environment), [도구](../internal/coretools), [마켓](../internal/marketplace), [의존성](../internal/dependencies), [예약](../internal/schedule) |
+| 본체 | 원하는 상태와 관찰한 상태를 비교하고 관리 주체, 의존성, 버전, 승인 범위와 실행 순서를 정한다. | [환경](../internal/environment), [도구](../internal/coretools), [마켓](../internal/marketplace), [의존성](../internal/dependencies), [예약](../internal/schedule), [서비스](../internal/service) |
 | 플러그인 | 애플리케이션 동작, 로그인, 데이터 형식, 복구와 독립 배포를 구현한다. | [셸 예제](../examples/marketplace/README.ko.md), [Go 플러그인](https://github.com/dokix2/dk-plugins/blob/main/README.ko.md) |
 | 인프라 | 파일 시스템, 패키지 관리자, 하위 프로세스, SSH와 OS 서비스에 접근한다. | [어댑터](../internal/adapters), [경로](../internal/config), [플랫폼](../internal/platform) |
 

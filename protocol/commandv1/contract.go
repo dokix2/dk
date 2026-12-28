@@ -35,7 +35,7 @@ func ValidID(s string) bool { return identifier.MatchString(s) }
 // ValidName also excludes built-ins. Check it at registration and installation.
 func ValidName(s string) bool {
 	switch s {
-	case "version", "help", "update", "doctor", "core", "env", "setup", "feature", "inspect", "status", "plan", "provision", "marketplace", "catalog", "plugin", "search", "connect", "schedule", "machine":
+	case "version", "help", "update", "doctor", "core", "env", "setup", "feature", "inspect", "status", "plan", "provision", "marketplace", "catalog", "plugin", "search", "connect", "schedule", "machine", "service":
 		return false
 	}
 	return ValidID(s)

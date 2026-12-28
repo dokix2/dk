@@ -107,6 +107,18 @@ RPC 메서드 `env.init`과 `env.bind`는 먼저 변경 계획을 보여 준다.
 | `schedule disable ID` | `schedule.disable` | review | `name`. 승인을 회수하고 확인한 등록을 제거한다. |
 | `schedule list` | `schedule.list` | read | `live?`. 요청하면 OS 조회 결과도 포함한다. |
 | `schedule show NAME` | `schedule.show` | read | `name`, `live?`. 작업 ID, 레이블 또는 파일 이름을 받는다. |
+| `service list` | `service.list` | read | 관리 중인 서비스와 실제 실행 상태를 조회한다. |
+| `service status NAME` | `service.status` | read | `name`. 명령과 마지막 종료 정보를 함께 조회한다. |
+| `service logs NAME` | `service.logs` | read | `name`, `lines?`. 각 로그의 마지막 부분을 읽는다. |
+| `service discover` | `service.discover` | read | macOS 사용자 LaunchAgent를 조회한다. |
+| `service add NAME --cwd /DIR -- /PROGRAM [ARGS...]` | `service.add` | review | `name`, `cwd`, `argv[]`, `restart?`. 실행하지 않고 자동 시작을 끈 상태로 저장한다. |
+| `service import LABEL --name NAME` | `service.import` | review | `label`, `name`. 기존 LaunchAgent 하나를 그대로 인계받는다. |
+| `service enable NAME` | `service.enable` | review | `name`. 로그인 시 자동 시작한다. |
+| `service disable NAME` | `service.disable` | review | `name`. 로그인 시 자동 시작을 끈다. |
+| `service start NAME` | `service.start` | review | `name`. 현재 세션에서 시작한다. |
+| `service stop NAME` | `service.stop` | review | `name`. 현재 세션에서 실행과 자동 복구를 중지한다. |
+| `service restart NAME` | `service.restart` | review | `name`. 지금 다시 시작하거나 시작한다. |
+| `service remove NAME` | `service.remove` | review | `name`. 중지한 서비스의 등록을 해제하고 가져온 파일은 보존한다. |
 | `plugin list` | `plugin.list` | read | 설치된 플러그인을 출처와 함께 나열한다. |
 | `plugin call ID ACTION` | `plugin.call` | review | `name`, `action`, `input?`. 읽기 작업은 바로 반환한다. |
 | `plugin why` | `plugin.why` | read | `name`. 사용 경로와 버전 제약을 반환한다. |
@@ -167,6 +179,8 @@ JSON-RPC 오류에는 파싱 실패(`-32700`), 잘못된 요청(`-32600`), 알 �
 | `machine_conflict`, `machine_store` | SSH 대상 중복을 해결하거나 기존 목록을 복구한다. 원본 파일을 보존한다. |
 | `plan_changed`, `busy`, `canceled` | 현재 상태를 읽고 준비되면 새 계획을 요청한다. |
 | `plugin_call_denied`, `command_unsupported`, `command_contract`, `command_failed` | 호출자, 설치된 기능, 응답 형식과 프로세스 종료 코드를 확인한다. |
+| `service_missing`, `service_unsupported` | [서비스](service.ko.md) 이름, OS와 원본 plist 형식을 확인한다. |
+| `service_registration`, `service_state`, `service_logs` | 등록부와 원본을 보존하고 로그인 세션, 소유권과 로그 경로를 확인한다. |
 | `schedule_missing`, `schedule_ambiguous` | 작업 목록에서 정확한 ID를 선택한다. |
 | `schedule_registration`, `schedule_state`, `schedule_host`, `schedule_in_use` | [예약](schedule.ko.md), 컴퓨터 식별 정보와 기존 승인을 확인한다. 관리 기록을 보존한다. |
 | `resource_state`, `resource_contract` | 설치한 관리자와 관리 기록을 확인한다. 로컬에서 편집한 파일은 유지한다. |

@@ -19,6 +19,7 @@ import (
 	"github.com/dokix2/dk/internal/resources"
 	"github.com/dokix2/dk/internal/rpc"
 	"github.com/dokix2/dk/internal/schedule"
+	"github.com/dokix2/dk/internal/service"
 )
 
 type method struct {
@@ -38,6 +39,7 @@ func New(runtime app.Runtime) *API {
 	a.registerCatalog()
 	a.registerMachines()
 	a.registerSchedules()
+	a.registerServices()
 	a.registerTerminals()
 	change(a, "plugin.call", previewOrApply, func(ctx context.Context, in struct {
 		commands.Call
@@ -137,6 +139,16 @@ func callError(err error) *rpc.Error {
 	switch {
 	case errors.Is(err, environment.ErrInvocation):
 		return &rpc.Error{Code: -32005, Kind: "plugin_call_denied", Message: "This operation is not allowed from a plugin"}
+	case errors.Is(err, service.ErrMissing):
+		return &rpc.Error{Code: -32021, Kind: "service_missing", Message: "No such managed service"}
+	case errors.Is(err, service.ErrState):
+		return &rpc.Error{Code: -32022, Kind: "service_state", Message: "Cannot verify the service registry"}
+	case errors.Is(err, service.ErrConflict), errors.Is(err, service.ErrOS):
+		return &rpc.Error{Code: -32023, Kind: "service_registration", Message: "Check service status and the user session before retrying"}
+	case errors.Is(err, service.ErrUnsupported):
+		return &rpc.Error{Code: -32024, Kind: "service_unsupported", Message: "Unsupported LaunchAgent or platform"}
+	case errors.Is(err, service.ErrLogs):
+		return &rpc.Error{Code: -32025, Kind: "service_logs", Message: "Cannot read verified service logs"}
 	case errors.Is(err, environment.ErrSchedulesInUse):
 		return &rpc.Error{Code: -32018, Kind: "schedule_in_use", Message: "Disable registered jobs before replacing dk"}
 	case errors.Is(err, schedule.ErrState):
@@ -153,7 +165,7 @@ func callError(err error) *rpc.Error {
 		return &rpc.Error{Code: -32019, Kind: "machine_conflict", Message: "Review the local and environment machine entries"}
 	case errors.Is(err, environment.ErrMachineStore):
 		return &rpc.Error{Code: -32020, Kind: "machine_store", Message: "Could not verify the local machine directory"}
-	case errors.Is(err, environment.ErrMachineInput), errors.Is(err, environment.ErrSelfUpdateInput), errors.Is(err, schedule.ErrZone), errors.Is(err, schedule.ErrInvalid), errors.Is(err, schedule.ErrQuery), errors.Is(err, invalid), errors.Is(err, resources.ErrInvalid), errors.Is(err, commands.ErrInvalid):
+	case errors.Is(err, service.ErrInvalid), errors.Is(err, environment.ErrMachineInput), errors.Is(err, environment.ErrSelfUpdateInput), errors.Is(err, schedule.ErrZone), errors.Is(err, schedule.ErrInvalid), errors.Is(err, schedule.ErrQuery), errors.Is(err, invalid), errors.Is(err, resources.ErrInvalid), errors.Is(err, commands.ErrInvalid):
 		return &rpc.Error{Code: -32602, Message: "Invalid params"}
 	case errors.Is(err, context.Canceled), errors.Is(err, context.DeadlineExceeded):
 		return &rpc.Error{Code: -32001, Kind: "canceled", Message: "Request canceled or timed out"}
@@ -173,7 +185,7 @@ func callError(err error) *rpc.Error {
 		return &rpc.Error{Code: -32012, Kind: "command_failed", Message: "Could not run the plugin command"}
 	case errors.Is(err, schedule.ErrRunning), errors.Is(err, features.ErrRunning), errors.Is(err, config.ErrLocked):
 		return &rpc.Error{Code: -32002, Kind: "busy", Message: "Another setup operation is in progress"}
-	case errors.Is(err, schedule.ErrChanged), errors.Is(err, environment.ErrPlanChanged):
+	case errors.Is(err, service.ErrChanged), errors.Is(err, schedule.ErrChanged), errors.Is(err, environment.ErrPlanChanged):
 		return &rpc.Error{Code: -32003, Kind: "plan_changed", Message: "Review the new plan before applying"}
 	case errors.Is(err, bootstrap.ErrTerminalRequired):
 		return &rpc.Error{Code: -32004, Kind: "terminal_required", Message: "Use a local terminal for this operation"}

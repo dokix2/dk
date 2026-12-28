@@ -31,5 +31,8 @@ You decide whether the proposed operation is appropriate.
   approving a write. A schedule can repeat an approved operation without
   another prompt. Review [schedule recovery](docs/schedule-lifecycle.md)
   after an uncertain result.
+- A [service](docs/service.md) can restart or run at login without another
+  prompt. Check who can change the executable and scripts at the approved
+  paths. Keep credentials out of command arguments.
 - Preserve local edits and ownership records. Inspect partial results
   before retrying. Check each remote machine independently.

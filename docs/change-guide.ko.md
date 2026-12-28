@@ -16,6 +16,7 @@ AI가 따라야 할 지침은 [스킬](agent.ko.md)에 둔다. 새 패키지 관
 | 기기 선택 또는 원격 작업 추가 | [컴퓨터 범위](machines.ko.md), [SSH](../internal/adapters/remote) | 로컬과 관리 대상 구분, 컴퓨터별 승인과 일부 성공 |
 | 리소스 관리 권한 변경 | [관리자 작업](resource-managers.ko.md) | 중단 후 복구와 관리 대상 부분의 일치 여부 |
 | 반복 실행 변경 | [예약 처리 과정](schedule-lifecycle.ko.md) | [OS 어댑터](../internal/adapters/scheduler)와 승인 무효화 |
+| 상시 프로그램 관리 | [서비스](service.ko.md)와 [승인](../internal/service) | [OS 등록](../internal/adapters/services), 수동 중지와 원본 보존 |
 
 ## 인터페이스 변경
 

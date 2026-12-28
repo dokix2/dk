@@ -18,7 +18,8 @@ mkdir "$HOME" "$TMPDIR"
 "$dk" connect < examples/connect.jsonl > "$scratch/session.jsonl"
 grep -q '"unbound"' "$scratch/session.jsonl"
 grep -q '"unavailable"' "$scratch/session.jsonl"
-test "$(wc -l < "$scratch/session.jsonl" | tr -d ' ')" = 6
+grep -q '"services":\[\]' "$scratch/session.jsonl"
+test "$(wc -l < "$scratch/session.jsonl")" -eq "$(wc -l < examples/connect.jsonl)"
 check_market() {
     demo=$1
     name=$2

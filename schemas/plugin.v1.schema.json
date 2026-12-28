@@ -40,7 +40,8 @@
           "search",
           "connect",
           "schedule",
-          "machine"
+          "machine",
+          "service"
         ]
       }
     },

@@ -62,6 +62,7 @@ Mac에 Homebrew로 설치한 mise가 있어도 테스트용 mise와 충돌하지
 | 프로그램과 의존성 | `go test ./internal/marketplace ./internal/features ./internal/dependencies` |
 | 관리 콘텐츠 | [통합 검사 목록](plugin-integration.ko.md)과 `go test ./internal/resources` |
 | 예약 | `go test ./internal/schedule ./internal/adapters/scheduler` |
+| 상시 서비스 | `go test ./internal/service ./internal/adapters/services` |
 | SSH | `go test ./internal/adapters/remote ./internal/sshhost` |
 
 임시 저장소, 루프백 주소의 테스트 서비스와 대체 프로세스를 사용한다.

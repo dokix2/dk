@@ -16,7 +16,7 @@ machine inventory.
 | Layer | Responsibility | Key code |
 | --- | --- | --- |
 | Interface | Parse arguments, validate request shape, select operations and format results. | [Entry point](../cmd/dk/main.go), [CLI](../internal/cli), [transport](../internal/rpc), [RPC methods](../internal/rpcapi) |
-| Core | Compare desired and observed state. Decide ownership, dependencies, versions, approval scope and execution order. | [Environment](../internal/environment), [tools](../internal/coretools), [market](../internal/marketplace), [dependencies](../internal/dependencies), [schedules](../internal/schedule) |
+| Core | Compare desired and observed state. Decide ownership, dependencies, versions, approval scope and execution order. | [Environment](../internal/environment), [tools](../internal/coretools), [market](../internal/marketplace), [dependencies](../internal/dependencies), [schedules](../internal/schedule), [services](../internal/service) |
 | Plugins | Implement application behavior, login, data formats, recovery and independent releases. | [Shell examples](../examples/marketplace), [Go plugins](https://github.com/dokix2/dk-plugins) |
 | Infrastructure | Interact with the filesystem, package managers, subprocesses, SSH and OS services. | [Adapters](../internal/adapters), [paths](../internal/config), [platform](../internal/platform) |
 
